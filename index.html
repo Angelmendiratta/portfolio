@@ -1,0 +1,1990 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Angel Mendiratta · Engineering Story</title>
+
+  <!-- Fonts: Fraunces (Editorial Display Serif), Plus Jakarta Sans (Body), IBM Plex Mono (Technical) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=IBM+Plex+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap"
+    rel="stylesheet"
+  />
+
+  <!-- Three.js r128 for 3D Kinetic Sculpture -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+  <style>
+    :root {
+      --bg: #08080A;
+      --surface: #111115;
+      --surface-elevated: #17171D;
+      --border: rgba(255, 255, 255, 0.11);
+      --border-strong: rgba(255, 255, 255, 0.24);
+      --ink: #F6F6F4;
+      --ink-secondary: #B4B4BC;
+      --ink-muted: #767680;
+      --accent-soft: rgba(255, 255, 255, 0.06);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      background-color: var(--bg);
+      color: var(--ink);
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      overflow-x: hidden;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--ink);
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    button {
+      font-family: inherit;
+      color: inherit;
+      background: none;
+      border: none;
+      cursor: pointer;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    /* Native Scroll Track (7 chapters x 100vh) */
+    #scroll-spacer {
+      width: 100%;
+      height: 700vh;
+      pointer-events: none;
+    }
+
+    /* Fixed Stage Layer */
+    #stage {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      z-index: 10;
+      pointer-events: none;
+    }
+
+    /* 3D Canvas Layer (hidden on Acts 00 and 01, fades in cleanly from Act 02) */
+    #bg-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 5;
+      opacity: 0;
+      transition: opacity 0.25s linear;
+      pointer-events: auto;
+    }
+
+    /* WebGL Fallback Graphic */
+    #webgl-fallback {
+      position: fixed;
+      top: 0;
+      right: 0;
+      width: 50vw;
+      height: 100vh;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 4;
+      opacity: 0;
+      pointer-events: none;
+    }
+    .fallback-svg {
+      width: min(340px, 34vw);
+      height: auto;
+      opacity: 0.72;
+    }
+
+    /* ==========================================================================
+       TOP BAR & RIGHT CHAPTER RAIL (HIDDEN ON ACT 00)
+       ========================================================================== */
+    .topbar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 68px;
+      padding: 0 clamp(20px, 4vw, 48px);
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      z-index: 30;
+      opacity: 0;
+      transform: translateY(-8px);
+      transition: opacity 0.45s ease, transform 0.45s ease;
+      pointer-events: none;
+    }
+    .topbar.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+      pointer-events: auto;
+    }
+
+    .nav-brand {
+      justify-self: start;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.72rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--ink-secondary);
+      transition: color 0.2s ease;
+    }
+    .nav-brand:hover {
+      color: var(--ink);
+    }
+
+    .chapter-counter {
+      justify-self: center;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.7rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+    }
+
+    .topbar-actions {
+      justify-self: end;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .nav-pill {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.68rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 7px 13px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(12, 12, 16, 0.72);
+      color: var(--ink-secondary);
+      transition: border-color 0.2s ease, color 0.2s ease, background 0.2s ease;
+    }
+    .nav-pill:hover,
+    .nav-pill.is-active {
+      border-color: var(--border-strong);
+      color: var(--ink);
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    /* Right Chapter Navigation Rail */
+    .chapter-rail {
+      position: fixed;
+      right: clamp(16px, 2.5vw, 32px);
+      top: 50%;
+      transform: translateY(-50%);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      z-index: 30;
+      opacity: 0;
+      transition: opacity 0.45s ease;
+      pointer-events: none;
+    }
+    .chapter-rail.is-visible {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .rail-dot {
+      width: 22px;
+      height: 22px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+    .rail-dot::before {
+      content: '';
+      width: 5px;
+      height: 5px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.24);
+      transition: transform 0.25s ease, background 0.25s ease;
+    }
+    .rail-dot:hover::before {
+      background: rgba(255, 255, 255, 0.7);
+      transform: scale(1.3);
+    }
+    .rail-dot.is-active::before {
+      background: var(--ink);
+      transform: scale(1.6);
+    }
+
+    /* ==========================================================================
+       CHAPTER SCENES (ZERO OVERLAP CROSSFADE)
+       ========================================================================== */
+    .chapter-scene {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      will-change: opacity, transform;
+    }
+    .chapter-scene.is-active {
+      visibility: visible;
+      pointer-events: none;
+    }
+
+    /* ACT 00 · OPENING SCREEN */
+    .scene-opening {
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      padding: 0 24px;
+      opacity: 1;
+      visibility: visible;
+    }
+    .opening-headline {
+      font-family: 'Fraunces', Georgia, serif;
+      font-style: normal;
+      font-variation-settings: "SOFT" 40, "WONK" 1;
+      font-size: clamp(3rem, 7.6vw, 6.2rem);
+      font-weight: 700;
+      letter-spacing: -0.032em;
+      line-height: 1.02;
+      color: var(--ink);
+      max-width: 14ch;
+    }
+    .opening-sub {
+      margin-top: 22px;
+      font-size: clamp(0.95rem, 1.35vw, 1.1rem);
+      line-height: 1.6;
+      color: var(--ink-secondary);
+      max-width: 54ch;
+    }
+    .scroll-cue {
+      position: absolute;
+      bottom: clamp(28px, 6vh, 52px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      color: var(--ink-muted);
+      pointer-events: auto;
+      padding: 10px 18px;
+      transition: color 0.25s ease;
+    }
+    .scroll-cue:hover {
+      color: var(--ink);
+    }
+    .scroll-cue-label {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.66rem;
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+      padding-left: 0.28em;
+    }
+    .scroll-cue-arrow {
+      font-size: 0.95rem;
+      line-height: 1;
+      animation: gentleFloat 2.4s ease-in-out infinite;
+    }
+    @keyframes gentleFloat {
+      0%, 100% { transform: translateY(0); opacity: 0.55; }
+      50% { transform: translateY(5px); opacity: 1; }
+    }
+
+    /* EDITORIAL LEFT COLUMN (ACTS 02 TO 05) */
+    .chapter-col {
+      width: min(475px, 45vw);
+      margin-left: clamp(28px, 6.5vw, 96px);
+      pointer-events: none;
+    }
+    .chapter-scene.is-active .chapter-col {
+      pointer-events: auto;
+    }
+    .chapter-label {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.68rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .chapter-heading {
+      font-family: 'Fraunces', Georgia, serif;
+      font-style: normal;
+      font-variation-settings: "SOFT" 40, "WONK" 1;
+      font-size: clamp(2.15rem, 3.8vw, 3.25rem);
+      font-weight: 700;
+      letter-spacing: -0.028em;
+      line-height: 1.07;
+      color: var(--ink);
+      margin-bottom: 16px;
+    }
+    .chapter-copy {
+      font-size: 0.97rem;
+      line-height: 1.68;
+      color: var(--ink-secondary);
+      margin-bottom: 24px;
+    }
+
+    /* ACT 01 · MEET ANGEL! SPLIT LAYOUT (EDITORIAL PORTRAIT ON RIGHT, NO 3D) */
+    .scene-intro {
+      justify-content: center;
+      padding: 0 clamp(28px, 6.5vw, 96px);
+    }
+    .intro-split {
+      width: 100%;
+      max-width: 1080px;
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+      align-items: center;
+      gap: clamp(32px, 6vw, 84px);
+    }
+    .scene-intro .chapter-col {
+      width: 100%;
+      margin-left: 0;
+    }
+    .portrait-showcase {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      pointer-events: auto;
+    }
+    .portrait-card {
+      width: clamp(250px, 24vw, 325px);
+      aspect-ratio: 4 / 4.7;
+      border-radius: 20px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: #121216;
+      position: relative;
+      box-shadow: 0 28px 64px rgba(0, 0, 0, 0.65);
+    }
+    .portrait-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: 50% 45%;
+      /* Crops the outer letterbox bars while keeping a natural, zoomed-out framing */
+      transform: scale(1.22);
+      display: block;
+      filter: contrast(1.03) saturate(0.95);
+    }
+    .portrait-fallback {
+      position: absolute;
+      inset: 0;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      background: linear-gradient(155deg, #16161C 0%, #0D0D11 100%);
+      color: var(--ink-secondary);
+      font-family: 'Fraunces', Georgia, serif;
+      font-size: 2.6rem;
+    }
+    .portrait-caption {
+      margin-top: 14px;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.66rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+    }
+
+    /* COMPACT INTERACTIVE MICRO-WIDGETS */
+    .widget-box {
+      border-top: 1px solid var(--border);
+      padding-top: 18px;
+      margin-bottom: 20px;
+    }
+    .pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .chip-btn {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.69rem;
+      padding: 7px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      color: var(--ink-secondary);
+      background: rgba(255, 255, 255, 0.02);
+      transition: all 0.2s ease;
+    }
+    .chip-btn:hover {
+      border-color: var(--border-strong);
+      color: var(--ink);
+    }
+    .chip-btn.is-active {
+      background: var(--ink);
+      color: var(--bg);
+      border-color: var(--ink);
+      font-weight: 500;
+    }
+    .widget-note {
+      font-size: 0.86rem;
+      line-height: 1.58;
+      color: var(--ink-secondary);
+      min-height: 44px;
+    }
+
+    /* Slider for Triton Seeded Dropout */
+    .dropout-row {
+      display: none;
+      align-items: center;
+      gap: 12px;
+      margin-top: 10px;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.7rem;
+      color: var(--ink-secondary);
+    }
+    .dropout-row.is-visible {
+      display: flex;
+    }
+    .dropout-slider {
+      flex: 1;
+      accent-color: #F6F6F4;
+      cursor: pointer;
+    }
+
+    /* Chapter Footer Action */
+    .story-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.72rem;
+      letter-spacing: 0.06em;
+      color: var(--ink);
+      padding-bottom: 4px;
+      border-bottom: 1px solid var(--border-strong);
+      transition: border-color 0.2s ease, opacity 0.2s ease;
+    }
+    .story-link:hover {
+      border-color: var(--ink);
+      opacity: 0.88;
+    }
+
+    /* ACT 06 · CLOSING SCREEN */
+    .scene-closing {
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      padding: 0 24px;
+    }
+    .closing-inner {
+      max-width: 720px;
+      pointer-events: auto;
+      position: relative;
+      padding: 28px 32px;
+      background: radial-gradient(ellipse at center, rgba(8, 8, 10, 0.78) 0%, rgba(8, 8, 10, 0.42) 60%, rgba(8, 8, 10, 0) 100%);
+    }
+    .closing-headline {
+      font-family: 'Fraunces', Georgia, serif;
+      font-style: normal;
+      font-variation-settings: "SOFT" 40, "WONK" 1;
+      font-size: clamp(2.4rem, 5.2vw, 4.3rem);
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 1.07;
+      color: var(--ink);
+      margin-bottom: 20px;
+    }
+    .closing-sub {
+      font-size: clamp(0.95rem, 1.3vw, 1.08rem);
+      line-height: 1.65;
+      color: var(--ink-secondary);
+      max-width: 52ch;
+      margin: 0 auto 32px;
+    }
+    .closing-links {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+    }
+    .closing-btn {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.74rem;
+      padding: 11px 20px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: rgba(14, 14, 18, 0.8);
+      color: var(--ink);
+      transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+    }
+    .closing-btn:hover {
+      background: var(--ink);
+      color: var(--bg);
+      border-color: var(--ink);
+    }
+
+    /* ==========================================================================
+       SLIDE-OVER DETAIL DRAWER (#detail-modal)
+       ========================================================================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(4, 4, 6, 0.74);
+      display: none;
+      justify-content: flex-end;
+    }
+    .modal-backdrop.is-open {
+      display: flex;
+    }
+    .drawer-panel {
+      width: min(520px, 100vw);
+      height: 100%;
+      background: var(--surface);
+      border-left: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .drawer-head {
+      padding: 24px 28px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .drawer-kicker {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.68rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+      margin-bottom: 6px;
+    }
+    .drawer-title {
+      font-family: 'Fraunces', Georgia, serif;
+      font-size: 1.75rem;
+      font-weight: 700;
+      line-height: 1.15;
+    }
+    .close-btn {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.72rem;
+      padding: 7px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      color: var(--ink-secondary);
+    }
+    .close-btn:hover {
+      border-color: var(--ink);
+      color: var(--ink);
+    }
+    .drawer-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 24px 28px 36px;
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+    }
+    .detail-block h4 {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.68rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+      margin-bottom: 8px;
+    }
+    .detail-block p {
+      font-size: 0.92rem;
+      line-height: 1.66;
+      color: var(--ink-secondary);
+    }
+    .detail-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+    .detail-tag {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.68rem;
+      padding: 5px 10px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.03);
+      color: var(--ink-secondary);
+    }
+    .detail-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 6px;
+    }
+    .detail-repo-link {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.72rem;
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      color: var(--ink);
+    }
+    .detail-repo-link:hover {
+      background: var(--ink);
+      color: var(--bg);
+    }
+
+    /* ==========================================================================
+       COMPLETE INDEX MODAL (#index-modal · SPACIOUS 920PX SWISS LEDGER)
+       ========================================================================== */
+    .index-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 70;
+      background: rgba(4, 4, 6, 0.86);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: clamp(12px, 3vw, 32px);
+    }
+    .index-backdrop.is-open {
+      display: flex;
+    }
+    .index-panel {
+      width: min(920px, 100%);
+      max-height: 88vh;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .index-sticky-head {
+      padding: 24px 32px 18px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+    }
+    .index-head-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+    .index-title {
+      font-family: 'Fraunces', Georgia, serif;
+      font-size: 1.85rem;
+      font-weight: 700;
+    }
+    .index-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .index-scroll-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 8px 32px 28px;
+    }
+    .index-row {
+      display: grid;
+      grid-template-columns: 120px minmax(0, 1fr) 170px;
+      gap: 20px;
+      padding: 20px 0;
+      border-bottom: 1px solid var(--border);
+      align-items: start;
+    }
+    .index-row:last-child {
+      border-bottom: none;
+    }
+    .idx-cat {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.67rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+      padding-top: 3px;
+    }
+    .idx-main h5 {
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--ink);
+      margin-bottom: 6px;
+    }
+    .idx-main p {
+      font-size: 0.87rem;
+      line-height: 1.58;
+      color: var(--ink-secondary);
+    }
+    .idx-meta {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      text-align: right;
+      gap: 8px;
+    }
+    .idx-date {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.68rem;
+      color: var(--ink-muted);
+    }
+    .idx-link {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.7rem;
+      color: var(--ink);
+      border-bottom: 1px solid var(--border-strong);
+      padding-bottom: 2px;
+    }
+    .idx-link:hover {
+      border-color: var(--ink);
+    }
+
+    /* Toast Notification */
+    #toast {
+      position: fixed;
+      bottom: 28px;
+      left: 50%;
+      transform: translateX(-50%) translateY(16px);
+      background: var(--ink);
+      color: var(--bg);
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.74rem;
+      padding: 10px 18px;
+      border-radius: 999px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+      z-index: 90;
+    }
+    #toast.is-visible {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* ==========================================================================
+       RESPONSIVE MOBILE LAYOUT
+       ========================================================================== */
+    @media (max-width: 899px) {
+      .topbar {
+        grid-template-columns: auto 1fr;
+        padding: 0 18px;
+      }
+      .chapter-counter {
+        display: none;
+      }
+      .chapter-rail {
+        display: none;
+      }
+      .chapter-scene:not(.scene-opening):not(.scene-closing):not(.scene-intro) {
+        align-items: flex-end;
+      }
+      .scene-intro {
+        align-items: center;
+        padding: 72px 22px 24px;
+        overflow-y: auto;
+      }
+      .intro-split {
+        grid-template-columns: 1fr;
+        gap: 20px;
+      }
+      .portrait-showcase {
+        order: -1;
+      }
+      .portrait-card {
+        width: 176px;
+        aspect-ratio: 4 / 4.6;
+        border-radius: 16px;
+      }
+      .chapter-col {
+        width: 100%;
+        max-width: 100%;
+        margin-left: 0;
+        max-height: 62vh;
+        overflow-y: auto;
+        padding: 36px 22px 26px;
+        background: linear-gradient(
+          to bottom,
+          rgba(8, 8, 10, 0) 0%,
+          rgba(8, 8, 10, 0.96) 14%,
+          #08080A 24%,
+          #08080A 100%
+        );
+      }
+      .scene-intro .chapter-col {
+        max-height: none;
+        padding: 0;
+        background: none;
+      }
+      .chapter-heading {
+        font-size: 1.95rem;
+        margin-bottom: 12px;
+      }
+      .chapter-copy {
+        font-size: 0.92rem;
+        margin-bottom: 18px;
+      }
+      .index-sticky-head {
+        padding: 20px 20px 16px;
+      }
+      .index-scroll-body {
+        padding: 8px 20px 24px;
+      }
+      .index-row {
+        grid-template-columns: 1fr;
+        gap: 8px;
+        padding: 18px 0;
+      }
+      .idx-meta {
+        align-items: flex-start;
+        text-align: left;
+      }
+      #webgl-fallback {
+        width: 100vw;
+        height: 38vh;
+        padding: 60px 20px 10px;
+      }
+      .fallback-svg {
+        width: min(210px, 52vw);
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Native Scroll Track -->
+  <div id="scroll-spacer" aria-hidden="true"></div>
+
+  <!-- 3D Three.js Canvas (Acts 02 to 06) -->
+  <canvas id="bg-canvas" aria-hidden="true"></canvas>
+
+  <!-- WebGL Fallback Graphic -->
+  <div id="webgl-fallback" aria-hidden="true">
+    <svg class="fallback-svg" viewBox="0 0 240 240" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="120" cy="120" r="88" stroke="rgba(255,255,255,0.22)" stroke-width="1" />
+      <circle cx="120" cy="120" r="56" stroke="rgba(255,255,255,0.36)" stroke-width="1" />
+      <rect x="92" y="92" width="56" height="56" rx="8" stroke="rgba(255,255,255,0.55)" stroke-width="1.2" />
+    </svg>
+  </div>
+
+  <!-- Top Navigation Bar (hidden on Act 00) -->
+  <header class="topbar" id="topbar">
+    <button type="button" class="nav-brand" data-chapter="0">Angel Mendiratta</button>
+    <div class="chapter-counter" id="chapter-counter">01 / 06 · Meet Angel</div>
+    <div class="topbar-actions">
+      <button type="button" class="nav-pill" id="material-toggle" title="Reveal 3D material colors (C)">Material (C)</button>
+      <button type="button" class="nav-pill" id="index-open-btn" title="Open complete index (I)">Index (I)</button>
+    </div>
+  </header>
+
+  <!-- Right Chapter Rail (hidden on Act 00) -->
+  <nav class="chapter-rail" id="chapter-rail" aria-label="Story chapters">
+    <button type="button" class="rail-dot is-active" data-chapter="0" aria-label="Opening"></button>
+    <button type="button" class="rail-dot" data-chapter="1" aria-label="Meet Angel"></button>
+    <button type="button" class="rail-dot" data-chapter="2" aria-label="Early Python"></button>
+    <button type="button" class="rail-dot" data-chapter="3" aria-label="Open Source and NyayAI"></button>
+    <button type="button" class="rail-dot" data-chapter="4" aria-label="Cloud Chatbots on AWS"></button>
+    <button type="button" class="rail-dot" data-chapter="5" aria-label="Triton GPU Kernels"></button>
+    <button type="button" class="rail-dot" data-chapter="6" aria-label="Closing"></button>
+  </nav>
+
+  <!-- Fixed Editorial Stage -->
+  <main id="stage">
+    <!-- ACT 00 · OPENING (PURE DEEP MATTE BLACK, ZERO 3D, ZERO TOP CHROME) -->
+    <section class="chapter-scene scene-opening is-active" data-scene="0" aria-label="Opening">
+      <h1 class="opening-headline">I learn by building.</h1>
+      <p class="opening-sub">Usually by breaking something first, laughing at the traceback, and fixing it at 2 AM.</p>
+      <button type="button" class="scroll-cue" data-chapter="1" aria-label="Scroll to begin">
+        <span class="scroll-cue-label">SCROLL</span>
+        <span class="scroll-cue-arrow" aria-hidden="true">↓</span>
+      </button>
+    </section>
+
+    <!-- ACT 01 · MEET ANGEL! (CLEAN EDITORIAL PORTRAIT ON RIGHT, ZERO 3D GRAPHIC) -->
+    <section class="chapter-scene scene-intro" data-scene="1" aria-label="Meet Angel">
+      <div class="intro-split">
+        <div class="chapter-col">
+          <div class="chapter-label">
+            <span>01 · Indore, India</span>
+            <span id="ist-clock">00:00 IST</span>
+          </div>
+          <h2 class="chapter-heading">Meet Angel!</h2>
+          <p class="chapter-copy">
+            I am Angel Mendiratta, a Computer Science undergrad at IPS Academy and an AI Software Developer Intern at Cloud Ladder Consulting. I like taking systems apart until I understand what actually happens underneath.
+          </p>
+
+          <div class="widget-box">
+            <div class="pill-row" id="intro-tabs">
+              <button type="button" class="chip-btn is-active" data-intro="now">Right now</button>
+              <button type="button" class="chip-btn" data-intro="how">How I work</button>
+              <button type="button" class="chip-btn" data-intro="fact">Fun fact</button>
+            </div>
+            <p class="widget-note" id="intro-note">
+              Writing fused GPU kernels in OpenAI Triton, checking compiled PTX assembly on Tesla T4 hardware, and building serverless AI workflows on AWS.
+            </p>
+          </div>
+
+          <button type="button" class="story-link" data-detail="1">Read the full story ↗</button>
+        </div>
+
+        <div class="portrait-showcase">
+          <div class="portrait-card">
+            <img
+              src="IMG-20260702-WA0005.jpg"
+              alt="Portrait of Angel Mendiratta"
+              class="portrait-img"
+              onerror="this.style.display='none'; document.getElementById('portrait-fallback').style.display='flex';"
+            />
+            <div class="portrait-fallback" id="portrait-fallback">AM</div>
+          </div>
+          <span class="portrait-caption">B.Tech CSE (2025 to 2029) · IPS Academy</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ACT 02 · EARLY PYTHON & DATA FOUNDATIONS -->
+    <section class="chapter-scene" data-scene="2" aria-label="Early Python and Foundations">
+      <div class="chapter-col">
+        <div class="chapter-label">02 · Foundations · 2025</div>
+        <h2 class="chapter-heading">Small scripts that refused to stay small.</h2>
+        <p class="chapter-copy">
+          It started with C fundamentals, Python scripts, and figuring out how live APIs and messy HTML actually behave once they leave a textbook.
+        </p>
+
+        <div class="widget-box">
+          <div class="pill-row" id="foundations-tabs">
+            <button type="button" class="chip-btn is-active" data-found="weather">Weather Dashboard</button>
+            <button type="button" class="chip-btn" data-found="scraper">Blog Scraper</button>
+          </div>
+          <p class="widget-note" id="foundations-note">
+            Pulled real time forecast JSON from external APIs, handled failed responses gracefully, and mapped raw payloads into a clean interface.
+          </p>
+        </div>
+
+        <button type="button" class="story-link" data-detail="2">Read the full story ↗</button>
+      </div>
+    </section>
+
+    <!-- ACT 03 · OPEN SOURCE & NYAYAI -->
+    <section class="chapter-scene" data-scene="3" aria-label="Open Source and NyayAI">
+      <div class="chapter-col">
+        <div class="chapter-label">03 · Public Code &amp; Civic Tech</div>
+        <h2 class="chapter-heading">Shipping code where other people read it.</h2>
+        <p class="chapter-copy">
+          I moved from solo repositories into real open source maintenance with OWASP and built NyayAI to audit Indian government scheme datasets for hidden bias.
+        </p>
+
+        <div class="widget-box">
+          <div class="pill-row" id="public-tabs">
+            <button type="button" class="chip-btn is-active" data-pub="nyayai">NyayAI Auditor</button>
+            <button type="button" class="chip-btn" data-pub="owasp">OWASP Contributions</button>
+          </div>
+          <p class="widget-note" id="public-note">
+            Scans CSV scheme datasets to flag caste, gender, and regional disparity before policies reach production.
+          </p>
+        </div>
+
+        <button type="button" class="story-link" data-detail="3">Read the full story ↗</button>
+      </div>
+    </section>
+
+    <!-- ACT 04 · CLOUD CHATBOTS ON AWS -->
+    <section class="chapter-scene" data-scene="4" aria-label="AWS Serverless Chatbots">
+      <div class="chapter-col">
+        <div class="chapter-label">04 · Cloud Ladder Consulting · AWS</div>
+        <h2 class="chapter-heading">From local scripts to serverless AI.</h2>
+        <p class="chapter-copy">
+          At Cloud Ladder Consulting, I wired together Amazon Lex V2, AWS Lambda, API Gateway, and Bedrock to run dynamic consultation forms and dual assistant routing.
+        </p>
+
+        <div class="widget-box">
+          <div class="pill-row" id="aws-tabs">
+            <button type="button" class="chip-btn is-active" data-aws="0">01 API GW</button>
+            <button type="button" class="chip-btn" data-aws="1">02 Lex V2</button>
+            <button type="button" class="chip-btn" data-aws="2">03 Lambda</button>
+            <button type="button" class="chip-btn" data-aws="3">04 DynamoDB</button>
+            <button type="button" class="chip-btn" data-aws="4">05 Bedrock</button>
+          </div>
+          <p class="widget-note" id="aws-note">
+            Click any tier to fire a live request pulse up the 3D orbital spire. API Gateway validates and throttles incoming chat sessions first.
+          </p>
+        </div>
+
+        <button type="button" class="story-link" data-detail="4">Read the full story ↗</button>
+      </div>
+    </section>
+
+    <!-- ACT 05 · TRITON GPU KERNELS -->
+    <section class="chapter-scene" data-scene="5" aria-label="Triton GPU Programming">
+      <div class="chapter-col">
+        <div class="chapter-label">05 · Now · GPU Performance Engineering</div>
+        <h2 class="chapter-heading">Peeking under the hood of PyTorch.</h2>
+        <p class="chapter-copy">
+          Calling matrix multiply was easy, so I decided to write the GPU kernels myself in OpenAI Triton and verify them against PyTorch all the way down to PTX assembly.
+        </p>
+
+        <div class="widget-box">
+          <div class="pill-row" id="triton-tabs">
+            <button type="button" class="chip-btn is-active" data-triton="t4">T4 sm_75 (Scalar)</button>
+            <button type="button" class="chip-btn" data-triton="a100">A100 sm_80+ (MMA)</button>
+            <button type="button" class="chip-btn" data-triton="dropout">Seeded Dropout</button>
+          </div>
+          <p class="widget-note" id="triton-note">
+            PTX inspection proved tl.dot lowers to scalar fma.rn.f32 on Tesla T4 sm_75, explaining the 1.2 TFLOPS ceiling despite autotuning.
+          </p>
+          <div class="dropout-row" id="dropout-row">
+            <span>Drop rate p:</span>
+            <input type="range" min="0" max="85" value="35" id="dropout-slider" class="dropout-slider" />
+            <span id="dropout-val">0.35</span>
+          </div>
+        </div>
+
+        <button type="button" class="story-link" data-detail="5">Read the full story ↗</button>
+      </div>
+    </section>
+
+    <!-- ACT 06 · CLOSING -->
+    <section class="chapter-scene scene-closing" data-scene="6" aria-label="Closing">
+      <div class="closing-inner">
+        <h2 class="closing-headline">Still building, still curious, and open to what comes next.</h2>
+        <p class="closing-sub">
+          If you are looking to work together, want to talk about GPU kernels and cloud AI, or just want to say hi, slide into my DMs or send an email anytime.
+        </p>
+        <div class="closing-links">
+          <a href="https://github.com/Angelmendiratta" target="_blank" rel="noopener noreferrer" class="closing-btn">GitHub ↗</a>
+          <a href="https://linkedin.com/in/m-angel" target="_blank" rel="noopener noreferrer" class="closing-btn">LinkedIn ↗</a>
+          <button type="button" class="closing-btn" id="copy-email-btn">Copy Email</button>
+          <button type="button" class="closing-btn" id="closing-index-btn">Complete Index (I)</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Slide-Over Detail Drawer -->
+  <div class="modal-backdrop" id="detail-modal" role="dialog" aria-modal="true" aria-labelledby="detail-title">
+    <div class="drawer-panel">
+      <div class="drawer-head">
+        <div>
+          <div class="drawer-kicker" id="detail-kicker">Chapter Details</div>
+          <h3 class="drawer-title" id="detail-title">Title</h3>
+        </div>
+        <button type="button" class="close-btn" id="close-detail">Close [ESC]</button>
+      </div>
+      <div class="drawer-body" id="detail-content"></div>
+    </div>
+  </div>
+
+  <!-- Complete Index Modal -->
+  <div class="index-backdrop" id="index-modal" role="dialog" aria-modal="true" aria-labelledby="index-title">
+    <div class="index-panel">
+      <div class="index-sticky-head">
+        <div class="index-head-top">
+          <h3 class="index-title" id="index-title">Complete Index</h3>
+          <button type="button" class="close-btn" id="close-index">Close [ESC]</button>
+        </div>
+        <div class="index-tabs" id="index-tabs">
+          <button type="button" class="chip-btn is-active" data-filter="all">All</button>
+          <button type="button" class="chip-btn" data-filter="original">Original Projects</button>
+          <button type="button" class="chip-btn" data-filter="oss">Open Source</button>
+          <button type="button" class="chip-btn" data-filter="exp">Experience &amp; Education</button>
+          <button type="button" class="chip-btn" data-filter="skills">Skills</button>
+        </div>
+      </div>
+      <div class="index-scroll-body" id="index-list"></div>
+    </div>
+  </div>
+
+  <!-- Copy Toast -->
+  <div id="toast" role="status" aria-live="polite">Copied! Say hi anytime.</div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* ========================================================================
+         1. PORTFOLIO DATA (FACTUAL, HONEST SCOPE, ZERO DASHES IN PROSE)
+         ======================================================================== */
+      const CHAPTER_NAMES = [
+        '00 / 06 · Opening',
+        '01 / 06 · Meet Angel',
+        '02 / 06 · Foundations',
+        '03 / 06 · Public Code',
+        '04 / 06 · Cloud AI',
+        '05 / 06 · GPU Kernels',
+        '06 / 06 · Closing',
+      ];
+
+      const DETAILS = {
+        1: {
+          kicker: 'Act 01 · Background',
+          title: 'Angel Mendiratta',
+          summary:
+            'B.Tech Computer Science undergraduate (2025 to 2029) at IPS Academy, Indore, and AI Software Developer Intern at Cloud Ladder Consulting. Focused on understanding systems from cloud APIs down to GPU memory execution.',
+          built:
+            'Created NyayAI, an automated bias auditor for Indian government schemes that analyzes CSV datasets to flag caste, gender, and regional bias. Contributed modernized AWS serverless secrets documentation in Python to OWASP CheatSheetSeries and investigated Windows compatibility issues (uvloop and os.geteuid) in OWASP Nettacker.',
+          honestNote:
+            'NyayAI is an original prototype focused on transparent CSV auditing; OWASP work consists of community contributions, documentation updates, and issue triage rather than original repo ownership.',
+          stack: ['LLM APIs', 'JavaScript', 'Python', 'OWASP', 'AWS Secrets', 'Open Source'],
+          links: [
+            { label: 'GitHub Profile ↗', url: 'https://github.com/Angelmendiratta' },
+            { label: 'LinkedIn ↗', url: 'https://linkedin.com/in/m-angel' },
+          ],
+        },
+        2: {
+          kicker: 'Act 02 · Original Starter Projects',
+          title: 'Early Python & Web Foundations',
+          summary:
+            'Before diving into cloud orchestration or GPU programming, I learned by wiring up small end to end tools that touched real external data.',
+          built:
+            'Built a Weather Dashboard consuming live forecast APIs and a Blog Scraper powered by BeautifulSoup to parse real HTML structures, alongside core C data structures and memory exercises at IPS Academy.',
+          honestNote:
+            'These were foundational learning builds rather than production services. They taught me error handling, data cleaning, and version control discipline.',
+          stack: ['Python', 'BeautifulSoup', 'REST APIs', 'C', 'JavaScript', 'Git'],
+          links: [
+            { label: 'View Repositories ↗', url: 'https://github.com/Angelmendiratta?tab=repositories' },
+          ],
+        },
+        3: {
+          kicker: 'Act 03 · Civic Tech & Open Source',
+          title: 'NyayAI & OWASP Contributions',
+          summary:
+            'Stepped outside personal scripts into collaborative open source repositories and responsible AI tooling.',
+          built:
+            'Created NyayAI, an AI powered bias auditor for Indian government schemes that analyzes CSV datasets with Gemini AI to flag caste, gender, and regional bias. Contributed modernized AWS serverless secrets documentation in Python to OWASP CheatSheetSeries and investigated Windows compatibility issues (uvloop and os.geteuid) in OWASP Nettacker.',
+          honestNote:
+            'NyayAI is an original prototype focused on transparent CSV auditing; OWASP work consists of community contributions, documentation updates, and issue triage rather than original repo ownership.',
+          stack: ['Gemini AI', 'JavaScript', 'Python', 'OWASP', 'AWS Secrets', 'Open Source'],
+          links: [
+            { label: 'nyayai Repo ↗', url: 'https://github.com/Angelmendiratta/nyayai' },
+            { label: 'GitHub Profile ↗', url: 'https://github.com/Angelmendiratta' },
+          ],
+        },
+        4: {
+          kicker: 'Act 04 · Cloud Ladder Consulting',
+          title: 'AWS Dynamic Consultation Chatbot',
+          summary:
+            'Designed and integrated cloud native conversational AI workflows capable of dynamic form generation, appointment booking, and dual assistant handoffs.',
+          built:
+            'Connected Amazon Lex V2, AWS Lambda, API Gateway, DynamoDB, and AWS Bedrock to maintain session state across multi turn conversations and route requests cleanly between specialized assistants.',
+          honestNote:
+            'Built around serverless AWS primitives with a strong focus on clean API contracts, latency awareness, and predictable fallback handling.',
+          stack: ['Amazon Lex V2', 'AWS Lambda', 'API Gateway', 'DynamoDB', 'AWS Bedrock', 'Python'],
+          links: [
+            { label: 'aws-dynamic-chatbot ↗', url: 'https://github.com/Angelmendiratta/aws-dynamic-chatbot' },
+          ],
+        },
+        5: {
+          kicker: 'Act 05 · Current Focus',
+          title: 'Triton GPU Kernel Suite',
+          summary:
+            'Five foundational GPU kernels written from scratch in OpenAI Triton, numerically verified against PyTorch, benchmarked with do_bench, and inspected at the PTX assembly level.',
+          built:
+            'Implemented 01 Vector Addition, 02 Fused Softmax (SRAM row fusion), 03 Autotuned FP16 Tiled MatMul with Tesla T4 sm_75 PTX analysis, 04 Low Memory Seeded Dropout using stateless Philox RNG, and 05 Fused LayerNorm Forward + Backward wrapped in torch.autograd.Function with spin locked partial dw and db reductions.',
+          honestNote:
+            'Benchmarking MatMul on Colab free tier Tesla T4 (sm_75) capped around 1.2 TFLOPS because modern Triton lowers tl.dot to scalar fma.rn.f32 below sm_80. Re running on sm_80+ Ampere or Ada hardware is planned next.',
+          stack: ['OpenAI Triton', 'PyTorch Autograd', 'CUDA Fundamentals', 'PTX Assembly', 'FP16 / FP32'],
+          links: [
+            { label: 'triton-gpu-programming- ↗', url: 'https://github.com/Angelmendiratta/triton-gpu-programming-' },
+          ],
+        },
+      };
+
+      const INDEX_ITEMS = [
+        {
+          cat: 'original',
+          label: 'Original',
+          title: 'triton-gpu-programming-',
+          desc: 'Five custom GPU kernels in OpenAI Triton (Vector Add, Fused Softmax, Autotuned FP16 MatMul, Seeded Philox Dropout, Fused LayerNorm Fwd + Bwd) with PyTorch parity checks and Tesla T4 sm_75 PTX assembly inspection.',
+          date: '2026 · Active',
+          link: 'https://github.com/Angelmendiratta/triton-gpu-programming-',
+        },
+        {
+          cat: 'original',
+          label: 'Original',
+          title: 'aws-dynamic-chatbot',
+          desc: 'Serverless consultation chatbot on AWS (Amazon Lex V2, Lambda, API Gateway, DynamoDB, Bedrock) supporting dynamic form generation, appointment booking, and dual assistant routing.',
+          date: '2026',
+          link: 'https://github.com/Angelmendiratta/aws-dynamic-chatbot',
+        },
+        {
+          cat: 'original',
+          label: 'Original',
+          title: 'nyayai',
+          desc: 'Responsible AI bias auditor for Indian government schemes. Inspects CSV datasets to surface caste, gender, and regional disparity.',
+          date: '2026',
+          link: 'https://github.com/Angelmendiratta/nyayai',
+        },
+        {
+          cat: 'original',
+          label: 'Original',
+          title: 'Early Python & Web Scripts',
+          desc: 'Weather Dashboard with live API integration and Blog Scraper built with BeautifulSoup alongside foundational C programming exercises.',
+          date: '2025',
+          link: 'https://github.com/Angelmendiratta?tab=repositories',
+        },
+        {
+          cat: 'oss',
+          label: 'Open Source',
+          title: 'OWASP CheatSheetSeries',
+          desc: 'Contribution modernizing Python serverless secrets management documentation using AWS best practices.',
+          date: 'Contribution',
+          link: 'https://github.com/Angelmendiratta',
+        },
+        {
+          cat: 'oss',
+          label: 'Open Source',
+          title: 'OWASP Nettacker & OWASP Nest',
+          desc: 'Investigated cross platform Windows compatibility issues (uvloop and os.geteuid), triaged issues, and explored GSoC proposals for OWASP Nest.',
+          date: 'Contribution',
+          link: 'https://github.com/Angelmendiratta',
+        },
+        {
+          cat: 'exp',
+          label: 'Experience',
+          title: 'AI Software Developer Intern · Cloud Ladder Consulting',
+          desc: 'Building and integrating serverless conversational AI workflows on AWS with Amazon Lex V2, Lambda, API Gateway, and Bedrock.',
+          date: 'Current',
+          link: 'https://linkedin.com/in/m-angel',
+        },
+        {
+          cat: 'exp',
+          label: 'Education',
+          title: 'B.Tech Computer Science · IPS Academy, Indore',
+          desc: 'Undergraduate studies in Computer Science & Engineering covering C programming, data structures, and systems fundamentals.',
+          date: '2025 to 2029',
+          link: '',
+        },
+        {
+          cat: 'skills',
+          label: 'GPU & ML',
+          title: 'OpenAI Triton, PyTorch Autograd, CUDA Fundamentals, PTX Inspection',
+          desc: 'Memory coalescing, SRAM tiling, mixed precision FP16/FP32 accumulation, and kernel benchmarking in GB/s and TFLOPS.',
+          date: 'Systems',
+          link: '',
+        },
+        {
+          cat: 'skills',
+          label: 'Cloud & Web',
+          title: 'AWS (Lex V2, Lambda, API Gateway, DynamoDB, Bedrock), Python, JavaScript, React, Node.js',
+          desc: 'REST API orchestration, LLM API integration, Git, GitHub Actions, SQL, and BeautifulSoup.',
+          date: 'Full Stack',
+          link: '',
+        },
+      ];
+
+      /* ========================================================================
+         2. LIVE INDORE IST CLOCK & MICRO-WIDGETS
+         ======================================================================== */
+      const clockEl = document.getElementById('ist-clock');
+      function updateClock() {
+        try {
+          const t = new Intl.DateTimeFormat('en-IN', {
+            timeZone: 'Asia/Kolkata',
+            hour: '2-digit',
+            minute: '2-digit',
+            hour12: false,
+          }).format(new Date());
+          clockEl.textContent = t + ' IST';
+        } catch (e) {
+          clockEl.textContent = 'IST';
+        }
+      }
+      updateClock();
+      setInterval(updateClock, 15000);
+
+      // Shared 3D interactive state driven by chapter widgets
+      const demoState = {
+        foundMode: 'weather',
+        foundPulse: 0,
+        pubMode: 'nyayai',
+        awsStage: 0,
+        awsPulse: 0,
+        tritonMode: 't4',
+        dropoutP: 0.35,
+      };
+
+      // Act 01 Intro tabs
+      const introNotes = {
+        now: 'Writing fused GPU kernels in OpenAI Triton, checking compiled PTX assembly on Tesla T4 hardware, and building serverless AI workflows on AWS.',
+        how: 'I pick one layer below what I currently use, rebuild a small working version from scratch, and test it against the real reference until the numbers match.',
+        fact: 'My favorite debugging moment so far was proving a 1.2 TFLOPS MatMul ceiling came from Tesla T4 sm_75 PTX lowering instead of my Python code.',
+      };
+      document.getElementById('intro-tabs').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-intro]');
+        if (!btn) return;
+        document.querySelectorAll('#intro-tabs .chip-btn').forEach((b) => b.classList.remove('is-active'));
+        btn.classList.add('is-active');
+        document.getElementById('intro-note').textContent = introNotes[btn.dataset.intro];
+      });
+
+      // Act 02 Foundations tabs
+      const foundNotes = {
+        weather: 'Pulled real time forecast JSON from external APIs, handled failed responses gracefully, and mapped raw payloads into a clean interface.',
+        scraper: 'Parsed multi page blog markup with BeautifulSoup, turning noisy HTML trees into structured records without breaking on missing tags.',
+      };
+      document.getElementById('foundations-tabs').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-found]');
+        if (!btn) return;
+        document.querySelectorAll('#foundations-tabs .chip-btn').forEach((b) => b.classList.remove('is-active'));
+        btn.classList.add('is-active');
+        demoState.foundMode = btn.dataset.found;
+        demoState.foundPulse = 1.0;
+        document.getElementById('foundations-note').textContent = foundNotes[btn.dataset.found];
+      });
+
+      // Act 03 Public Code tabs
+      const pubNotes = {
+        nyayai: 'Scans CSV scheme datasets to flag caste, gender, and regional disparity before policies reach production.',
+        owasp: 'Modernized AWS serverless secrets docs in OWASP CheatSheetSeries and traced Windows uvloop and os.geteuid issues in OWASP Nettacker.',
+      };
+      document.getElementById('public-tabs').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-pub]');
+        if (!btn) return;
+        document.querySelectorAll('#public-tabs .chip-btn').forEach((b) => b.classList.remove('is-active'));
+        btn.classList.add('is-active');
+        demoState.pubMode = btn.dataset.pub;
+        document.getElementById('public-note').textContent = pubNotes[btn.dataset.pub];
+      });
+
+      // Act 04 AWS pipeline tabs
+      const awsNotes = [
+        'API Gateway validates incoming requests, enforces throttling, and hands clean payloads to Amazon Lex V2.',
+        'Amazon Lex V2 classifies user intent, fills dynamic form slots, and routes between dual consultation assistants.',
+        'AWS Lambda executes fulfillment logic in Python, coordinating bookings and stateful responses with low overhead.',
+        'DynamoDB persists session history and partial form inputs so users never lose context mid conversation.',
+        'AWS Bedrock handles open ended synthesis when a question goes beyond structured slot filling.',
+      ];
+      document.getElementById('aws-tabs').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-aws]');
+        if (!btn) return;
+        document.querySelectorAll('#aws-tabs .chip-btn').forEach((b) => b.classList.remove('is-active'));
+        btn.classList.add('is-active');
+        demoState.awsStage = Number(btn.dataset.aws);
+        demoState.awsPulse = 1.0;
+        document.getElementById('aws-note').textContent = awsNotes[demoState.awsStage];
+      });
+
+      // Act 05 Triton kernel tabs + Dropout slider
+      const tritonNotes = {
+        t4: 'PTX inspection proved tl.dot lowers to scalar fma.rn.f32 on Tesla T4 sm_75, explaining the 1.2 TFLOPS ceiling despite autotuning.',
+        a100: 'On sm_80+ Ampere and Ada GPUs, the exact same kernel lowers tl.dot to mma.sync Tensor Core instructions for tiled matrix throughput.',
+        dropout: 'Stateless Philox RNG regenerates the keep mask from one int32 seed, saving gigabytes of HBM compared to storing boolean mask tensors.',
+      };
+      const dropoutRow = document.getElementById('dropout-row');
+      const dropoutSlider = document.getElementById('dropout-slider');
+      const dropoutVal = document.getElementById('dropout-val');
+
+      document.getElementById('triton-tabs').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-triton]');
+        if (!btn) return;
+        document.querySelectorAll('#triton-tabs .chip-btn').forEach((b) => b.classList.remove('is-active'));
+        btn.classList.add('is-active');
+        demoState.tritonMode = btn.dataset.triton;
+        document.getElementById('triton-note').textContent = tritonNotes[btn.dataset.triton];
+        dropoutRow.classList.toggle('is-visible', btn.dataset.triton === 'dropout');
+      });
+
+      dropoutSlider.addEventListener('input', (e) => {
+        demoState.dropoutP = Number(e.target.value) / 100;
+        dropoutVal.textContent = demoState.dropoutP.toFixed(2);
+      });
+
+      /* ========================================================================
+         3. DETAIL DRAWER, COMPLETE INDEX & EMAIL COPY TOAST
+         ======================================================================== */
+      const detailModal = document.getElementById('detail-modal');
+      const indexModal = document.getElementById('index-modal');
+      const toastEl = document.getElementById('toast');
+      let toastTimer = null;
+
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add('is-visible');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.remove('is-visible'), 2300);
+      }
+
+      function openDetail(chapterId) {
+        const d = DETAILS[chapterId];
+        if (!d) return;
+        document.getElementById('detail-kicker').textContent = d.kicker;
+        document.getElementById('detail-title').textContent = d.title;
+
+        const tagsHtml = d.stack.map((s) => `<span class="detail-tag">${s}</span>`).join('');
+        const linksHtml = d.links
+          .map(
+            (l) =>
+              `<a href="${l.url}" target="_blank" rel="noopener noreferrer" class="detail-repo-link">${l.label}</a>`
+          )
+          .join('');
+
+        document.getElementById('detail-content').innerHTML = `
+          <div class="detail-block">
+            <h4>Overview</h4>
+            <p>${d.summary}</p>
+          </div>
+          <div class="detail-block">
+            <h4>What I Built</h4>
+            <p>${d.built}</p>
+          </div>
+          <div class="detail-block">
+            <h4>Honest Scope &amp; Notes</h4>
+            <p>${d.honestNote}</p>
+          </div>
+          <div class="detail-block">
+            <h4>Technologies</h4>
+            <div class="detail-tags">${tagsHtml}</div>
+          </div>
+          <div class="detail-block">
+            <h4>Links</h4>
+            <div class="detail-links">${linksHtml}</div>
+          </div>
+        `;
+        detailModal.classList.add('is-open');
+      }
+
+      function closeModals() {
+        detailModal.classList.remove('is-open');
+        indexModal.classList.remove('is-open');
+      }
+
+      document.querySelectorAll('[data-detail]').forEach((btn) => {
+        btn.addEventListener('click', () => openDetail(Number(btn.dataset.detail)));
+      });
+      document.getElementById('close-detail').addEventListener('click', closeModals);
+      detailModal.addEventListener('click', (e) => {
+        if (e.target === detailModal) closeModals();
+      });
+
+      function renderIndex(filter) {
+        const rows = INDEX_ITEMS.filter((item) => filter === 'all' || item.cat === filter);
+        document.getElementById('index-list').innerHTML = rows
+          .map(
+            (item) => `
+          <div class="index-row">
+            <div class="idx-cat">${item.label}</div>
+            <div class="idx-main">
+              <h5>${item.title}</h5>
+              <p>${item.desc}</p>
+            </div>
+            <div class="idx-meta">
+              <span class="idx-date">${item.date}</span>
+              ${
+                item.link
+                  ? `<a href="${item.link}" target="_blank" rel="noopener noreferrer" class="idx-link">Open link ↗</a>`
+                  : ''
+              }
+            </div>
+          </div>
+        `
+          )
+          .join('');
+      }
+      renderIndex('all');
+
+      document.getElementById('index-tabs').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-filter]');
+        if (!btn) return;
+        document.querySelectorAll('#index-tabs .chip-btn').forEach((b) => b.classList.remove('is-active'));
+        btn.classList.add('is-active');
+        renderIndex(btn.dataset.filter);
+      });
+
+      function openIndex() {
+        indexModal.classList.add('is-open');
+      }
+      document.getElementById('index-open-btn').addEventListener('click', openIndex);
+      document.getElementById('closing-index-btn').addEventListener('click', openIndex);
+      document.getElementById('close-index').addEventListener('click', closeModals);
+      indexModal.addEventListener('click', (e) => {
+        if (e.target === indexModal) closeModals();
+      });
+
+      document.getElementById('copy-email-btn').addEventListener('click', () => {
+        const ta = document.createElement('textarea');
+        ta.value = 'angelmendiratta6@gmail.com';
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.left = '-9999px';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+        } catch (err) {}
+        document.body.removeChild(ta);
+        showToast('Copied! Say hi anytime.');
+      });
+
+      /* ========================================================================
+         4. SMOOTH SCROLL ENGINE & NAVIGATION
+         ======================================================================== */
+      const scenes = Array.from(document.querySelectorAll('.chapter-scene'));
+      const railDots = Array.from(document.querySelectorAll('.rail-dot'));
+      const topbar = document.getElementById('topbar');
+      const rail = document.getElementById('chapter-rail');
+      const counterEl = document.getElementById('chapter-counter');
+      const canvasEl = document.getElementById('bg-canvas');
+      const fallbackEl = document.getElementById('webgl-fallback');
+
+      const TOTAL_CHAPTERS = 7;
+      let targetScrollChapter = 0;
+      let currentScrollChapter = 0;
+      let activeChapterIdx = 0;
+
+      function scrollToChapter(idx) {
+        const clamped = Math.max(0, Math.min(TOTAL_CHAPTERS - 1, idx));
+        const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+        const y = (clamped / (TOTAL_CHAPTERS - 1)) * maxScroll;
+        window.scrollTo({ top: y, behavior: 'smooth' });
+      }
+
+      document.querySelectorAll('[data-chapter]').forEach((el) => {
+        el.addEventListener('click', () => scrollToChapter(Number(el.dataset.chapter)));
+      });
+
+      function syncScrollTarget() {
+        const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+        const ratio = Math.max(0, Math.min(1, window.scrollY / maxScroll));
+        targetScrollChapter = ratio * (TOTAL_CHAPTERS - 1);
+      }
+      window.addEventListener('scroll', syncScrollTarget, { passive: true });
+      syncScrollTarget();
+
+      // Keyboard shortcuts (Escape, I, C, ArrowUp/ArrowDown)
+      let materialPinned = false;
+      const materialBtn = document.getElementById('material-toggle');
+      function toggleMaterial() {
+        materialPinned = !materialPinned;
+        materialBtn.classList.toggle('is-active', materialPinned);
+      }
+      materialBtn.addEventListener('click', toggleMaterial);
+
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          closeModals();
+          return;
+        }
+        if (detailModal.classList.contains('is-open') || indexModal.classList.contains('is-open')) {
+          return;
+        }
+        if (e.key === 'i' || e.key === 'I') {
+          openIndex();
+        } else if (e.key === 'c' || e.key === 'C') {
+          toggleMaterial();
+        } else if (e.key === 'ArrowDown' || e.key === 'PageDown') {
+          e.preventDefault();
+          scrollToChapter(Math.round(targetScrollChapter) + 1);
+        } else if (e.key === 'ArrowUp' || e.key === 'PageUp') {
+          e.preventDefault();
+          scrollToChapter(Math.round(targetScrollChapter) - 1);
+        }
+      });
+
+      function updateSceneVisibility(p) {
+        // Show top bar and right rail smoothly after leaving Act 00
+        const chromeOn = p > 0.35;
+        topbar.classList.toggle('is-visible', chromeOn);
+        rail.classList.toggle('is-visible', chromeOn);
+
+        const nearest = Math.round(p);
+        if (nearest !== activeChapterIdx) {
+          activeChapterIdx = nearest;
+          counterEl.textContent = CHAPTER_NAMES[nearest] || '';
+          railDots.forEach((d, idx) => d.classList.toggle('is-active', idx === nearest));
+        }
+
+        // Strict non-overlapping crossfade: each scene is fully gone at |dist| >= 0.48
+        scenes.forEach((scene, idx) => {
+          const dist = p - idx;
+          const absD = Math.abs(dist);
+          let op = 0;
+          if (absD < 0.48) {
+            op = 1 - absD / 0.48;
+            op = op * op * (3 - 2 * op); // smoothstep
+          }
+          const yShift = -dist * 28;
+          scene.style.opacity = op.toFixed(4);
+          scene.style.transform = `translate3d(0, ${yShift.toFixed(1)}px, 0)`;
+          scene.classList.toggle('is-active', op > 0.35);
+          scene.style.visibility = op > 0.01 ? 'visible' : 'hidden';
+        });
+
+        // 3D sculpture is completely hidden on Acts 00 and 01, fades in cleanly entering Act 02
+        const vis3d = Math.max(0, Math.min(1, (p - 1.35) / 0.55));
+        const closingDim = p > 5.2 ? 1 - ((p - 5.2) / 0.8) * 0.78 : 1;
+        const final3dOp = vis3d * closingDim;
+        canvasEl.style.opacity = final3dOp.toFixed(4);
+        canvasEl.style.pointerEvents = final3dOp > 0.2 ? 'auto' : 'none';
+        if (fallbackEl.style.display === 'flex') {
+          fallbackEl.style.opacity = final3dOp.toFixed(4);
+        }
+      }
+
+      /* ========================================================================
+         5. UNIFIED 128-BLADE KINETIC 3D SCULPTURE (THREE.JS r128)
+         ======================================================================== */
+      let renderer = null;
+      let scene3d = null;
+      let camera = null;
+      let sculptureGroup = null;
+      let hitProxy = null;
+      const BLADE_COUNT = 128;
+      const blades = [];
+      const bladeMaterials = [];
+      const bladeSeeds = [];
+      const raycaster = typeof THREE !== 'undefined' ? new THREE.Raycaster() : null;
+      const pointerNDC = typeof THREE !== 'undefined' ? new THREE.Vector2(-9, -9) : null;
+      let isHovering3D = false;
+      let colorReveal = 0; // 0 = monochrome, 1 = rich saturated industrial color
+
+      // Deterministic pseudo-random helper for Seeded Dropout (Philox-inspired)
+      function hashFloat(seed, idx) {
+        let h = (seed * 374761393 + idx * 668265263) ^ 0x5bf03635;
+        h = Math.imul(h ^ (h >>> 13), 1274126177);
+        return ((h ^ (h >>> 16)) >>> 0) / 4294967295;
+      }
+
+      function initWebGL() {
+        if (typeof THREE === 'undefined') {
+          fallbackEl.style.display = 'flex';
+          return false;
+        }
+        try {
+          renderer = new THREE.WebGLRenderer({
+            canvas: canvasEl,
+            antialias: true,
+            alpha: true,
+            powerPreference: 'high-performance',
+          });
+          renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+          renderer.setSize(window.innerWidth, window.innerHeight);
+          renderer.toneMapping = THREE.ACESFilmicToneMapping;
+          renderer.toneMappingExposure = 1.15;
+
+          scene3d = new THREE.Scene();
+
+          camera = new THREE.PerspectiveCamera(
+            38,
+            window.innerWidth / window.innerHeight,
+            0.1,
+            100
+          );
+          camera.position.set(0, 0.25, 9.2);
+
+          // Studio architectural lighting
+          const ambient = new THREE.AmbientLight(0xffffff, 0.55);
+          scene3d.add(ambient);
+
+          const keyLight = new THREE.DirectionalLight(0xfafaff, 1.85);
+          keyLight.position.set(6, 7, 8);
+          scene3d.add(keyLight);
+
+          const rimLight = new THREE.DirectionalLight(0xdbeafe, 1.15);
+          rimLight.position.set(-7, -3, 4);
+          scene3d.add(rimLight);
+
+          const topFill = new THREE.PointLight(0xffffff, 0.9, 25);
+          topFill.position.set(2, 6, 4);
+          scene3d.add(topFill);
+
+          sculptureGroup = new THREE.Group();
+          scene3d.add(sculptureGroup);
+
+          // Generous invisible hit sphere for smooth, flicker-free hover detection over the 3D object only
+          const hitGeo = new THREE.SphereGeometry(2.75, 16, 16);
+          const hitMat = new THREE.MeshBasicMaterial({ visible: false });
+          hitProxy = new THREE.Mesh(hitGeo, hitMat);
+          sculptureGroup.add(hitProxy);
+
+          // Sleek beveled blade geometry
+          const bladeGeo = new THREE.BoxGeometry(0.18, 0.62, 0.08);
+
+          for (let i = 0; i < BLADE_COUNT; i++) {
+            const mat = new THREE.MeshStandardMaterial({
+              color: new THREE.Color(0xcbd5e1),
+              metalness: 0.68,
+              roughness: 0.26,
+            });
+            const mesh = new THREE.Mesh(bladeGeo, mat);
+            sculptureGroup.add(mesh);
+            blades.push(mesh);
+            bladeMaterials.push(mat);
+            bladeSeeds.push(hashFloat(1337, i));
+          }
+
+          window.addEventListener('resize', () => {
+            if (!renderer || !camera) return;
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+          });
+
+          window.addEventListener('pointermove', (e) => {
+            pointerNDC.x = (e.clientX / window.innerWidth) * 2 - 1;
+            pointerNDC.y = -(e.clientY / window.innerHeight) * 2 + 1;
+          });
+
+          window.addEventListener('pointerleave', () => {
+            pointerNDC.set(-9, -9);
+            isHovering3D = false;
+          });
+
+          return true;
+        } catch (err) {
+          fallbackEl.style.display = 'flex';
+          return false;
+        }
+      }
+
+      // Compute target transform for blade i at integer chapter (2, 3, 4, 5, 6)
+      function getBladePose(chapter, i, t, out) {
+        const u = i / (BLADE_COUNT - 1);
+        const angle = u * Math.PI * 2;
+
+        if (chapter <= 2) {
+          // ACT 02 · Topographic Wave Ribbon (Early Python & Data)
+          const col = i % 16;
+          const row = Math.floor(i / 16);
+          const nx = (col - 7.5) * 0.26;
+          const nz = (row - 3.5) * 0.28;
+          const waveFreq = demoState.foundMode === 'scraper' ? 1.15 : 0.75;
+          const amp = 0.42 + demoState.foundPulse * 0.35;
+          const y = Math.sin(nx * waveFreq + t * 1.4) * Math.cos(nz * 0.9 - t * 0.9) * amp;
+          out.x = nx;
+          out.y = y;
+          out.z = nz;
+          out.rx = Math.cos(nx * waveFreq + t * 1.4) * 0.35;
+          out.ry = 0.25;
+          out.rz = Math.sin(nz + t) * 0.22;
+          out.sx = 1.0;
+          out.sy = 0.85 + Math.abs(y) * 0.6;
+          out.sz = 1.0;
+        } else if (chapter === 3) {
+          // ACT 03 · Dual-Helix Equilibrium Sculpture (NyayAI & OWASP)
+          const strand = i % 2;
+          const k = Math.floor(i / 2) / 63;
+          const theta = k * Math.PI * 3.2 + strand * Math.PI + t * 0.35;
+          const radius = demoState.pubMode === 'owasp' ? 1.55 : 1.25;
+          out.x = Math.cos(theta) * radius;
+          out.y = (k - 0.5) * 3.8;
+          out.z = Math.sin(theta) * radius;
+          out.rx = 0.2;
+          out.ry = -theta + Math.PI * 0.5;
+          out.rz = demoState.pubMode === 'owasp' ? Math.PI * 0.5 : 0.35;
+          out.sx = 1.1;
+          out.sy = 0.95;
+          out.sz = 1.15;
+        } else if (chapter === 4) {
+          // ACT 04 · 5-Tier Orbital Data Spire (AWS Serverless Architecture)
+          const tier = i % 5;
+          const slot = Math.floor(i / 5);
+          const perTier = Math.ceil(BLADE_COUNT / 5);
+          const a = (slot / perTier) * Math.PI * 2 + tier * 0.4 + t * (0.2 + tier * 0.04);
+          const isFocusTier = tier === demoState.awsStage;
+          const r = 1.15 + (4 - tier) * 0.16 + (isFocusTier ? 0.22 + demoState.awsPulse * 0.15 : 0);
+          out.x = Math.cos(a) * r;
+          out.y = (tier - 2) * 0.72;
+          out.z = Math.sin(a) * r;
+          out.rx = Math.PI * 0.5;
+          out.ry = -a;
+          out.rz = 0;
+          out.sx = isFocusTier ? 1.25 : 0.92;
+          out.sy = isFocusTier ? 1.2 : 0.82;
+          out.sz = 1.1;
+        } else if (chapter === 5) {
+          // ACT 05 · 8x16 Silicon Compute Die (Triton GPU Kernels)
+          const col = i % 16;
+          const row = Math.floor(i / 16);
+          const x = (col - 7.5) * 0.25;
+          const y = (3.5 - row) * 0.42;
+          let z = 0;
+          let sy = 0.72;
+
+          if (demoState.tritonMode === 't4') {
+            // Sequential scalar fma wave
+            const activeIdx = Math.floor((t * 28) % BLADE_COUNT);
+            const dist = Math.abs(i - activeIdx);
+            z = dist < 4 ? (1 - dist / 4) * 0.55 : 0;
+          } else if (demoState.tritonMode === 'a100') {
+            // 4x4 Tensor Core MMA tile burst
+            const tileId = Math.floor(row / 2) * 4 + Math.floor(col / 4);
+            const activeTile = Math.floor((t * 3.2) % 16);
+            z = tileId === activeTile ? 0.65 : Math.sin(t * 2 + tileId) * 0.08;
+            sy = tileId === activeTile ? 1.05 : 0.72;
+          } else {
+            // Seeded Philox Dropout
+            const dropped = bladeSeeds[i] < demoState.dropoutP;
+            z = dropped ? -0.65 : 0.25;
+            sy = dropped ? 0.22 : 0.88;
+          }
+
+          out.x = x;
+          out.y = y;
+          out.z = z;
+          out.rx = 0;
+          out.ry = 0;
+          out.rz = 0;
+          out.sx = 1.05;
+          out.sy = sy;
+          out.sz = 1.4;
+        } else {
+          // ACT 06 · Calm Open Aperture Halo (Closing)
+          const r = 3.25;
+          const a = angle + t * 0.1;
+          out.x = Math.cos(a) * r;
+          out.y = Math.sin(a) * r * 0.68;
+          out.z = Math.sin(a * 2) * 0.35 - 1.6;
+          out.rx = 0.25;
+          out.ry = 0.2;
+          out.rz = a + Math.PI * 0.5;
+          out.sx = 0.82;
+          out.sy = 0.85;
+          out.sz = 0.82;
+        }
+      }
+
+      // Rich saturated architectural hover palettes per chapter
+      const PALETTES = {
+        2: [new THREE.Color(0x2563eb), new THREE.Color(0x0ea5e9)], // Sapphire & Azure
+        3: [new THREE.Color(0x10b981), new THREE.Color(0xf59e0b)], // Emerald & Amber
+        4: [new THREE.Color(0x3b82f6), new THREE.Color(0xf97316)], // Electric Blue & Coral
+        5: [new THREE.Color(0xef4444), new THREE.Color(0x3b82f6)], // Signal Crimson & Cobalt
+        6: [new THREE.Color(0x6366f1), new THREE.Color(0xf43f5e)], // Indigo & Rose
+      };
+      const MONO_DARK = new THREE.Color(0x475569);
+      const MONO_LIGHT = new THREE.Color(0xe2e8f0);
+      const tmpColorA = new THREE.Color();
+      const tmpColorB = new THREE.Color();
+      const tmpMono = new THREE.Color();
+      const poseA = { x: 0, y: 0, z: 0, rx: 0, ry: 0, rz: 0, sx: 1, sy: 1, sz: 1 };
+      const poseB = { x: 0, y: 0, z: 0, rx: 0, ry: 0, rz: 0, sx: 1, sy: 1, sz: 1 };
+
+      const webglReady = initWebGL();
+
+      /* ========================================================================
+         6. MAIN ANIMATION LOOP (FRAME-RATE INDEPENDENT DAMPING)
+         ======================================================================== */
+      let lastTime = performance.now();
+
+      function animate(now) {
+        requestAnimationFrame(animate);
+        const dt = Math.min(0.05, (now - lastTime) / 1000);
+        lastTime = now;
+        const t = now * 0.001;
+
+        // Weighted smooth scroll damping
+        const ease = 1 - Math.exp(-dt * 4.5);
+        currentScrollChapter += (targetScrollChapter - currentScrollChapter) * ease;
+        updateSceneVisibility(currentScrollChapter);
+
+        // Decay interactive pulses
+        demoState.foundPulse = Math.max(0, demoState.foundPulse - dt * 1.4);
+        demoState.awsPulse = Math.max(0, demoState.awsPulse - dt * 1.6);
+
+        if (!webglReady || !renderer) return;
+
+        // Position sculpture on right half (desktop) or upper center (mobile), centered on closing act
+        const isMobile = window.innerWidth < 900;
+        const closingFactor = Math.max(0, Math.min(1, currentScrollChapter - 5));
+        const targetGroupX = isMobile ? 0 : 2.15 * (1 - closingFactor);
+        const targetGroupY = isMobile ? 1.35 * (1 - closingFactor) : 0;
+        sculptureGroup.position.x += (targetGroupX - sculptureGroup.position.x) * ease;
+        sculptureGroup.position.y += (targetGroupY - sculptureGroup.position.y) * ease;
+
+        // Calm idle orientation
+        sculptureGroup.rotation.y = Math.sin(t * 0.22) * 0.28 + currentScrollChapter * 0.14;
+        sculptureGroup.rotation.x = Math.cos(t * 0.18) * 0.1;
+
+        // Raycast strictly against the 3D sculpture hit proxy
+        if (currentScrollChapter > 1.5) {
+          raycaster.setFromCamera(pointerNDC, camera);
+          const hits = raycaster.intersectObject(hitProxy, false);
+          isHovering3D = hits.length > 0;
+        } else {
+          isHovering3D = false;
+        }
+
+        const targetColorReveal = isHovering3D || materialPinned ? 1 : 0;
+        colorReveal += (targetColorReveal - colorReveal) * (1 - Math.exp(-dt * 6.5));
+
+        // Interpolate all 128 blades smoothly between floor(ch) and ceil(ch)
+        const clampedCh = Math.max(2, Math.min(6, currentScrollChapter));
+        const chA = Math.floor(clampedCh);
+        const chB = Math.min(6, chA + 1);
+        const frac = clampedCh - chA;
+        const sFrac = frac * frac * (3 - 2 * frac);
+
+        const palA = PALETTES[chA] || PALETTES[2];
+        const palB = PALETTES[chB] || PALETTES[6];
+
+        for (let i = 0; i < BLADE_COUNT; i++) {
+          getBladePose(chA, i, t, poseA);
+          getBladePose(chB, i, t, poseB);
+
+          const m = blades[i];
+          m.position.set(
+            poseA.x + (poseB.x - poseA.x) * sFrac,
+            poseA.y + (poseB.y - poseA.y) * sFrac,
+            poseA.z + (poseB.z - poseA.z) * sFrac
+          );
+          m.rotation.set(
+            poseA.rx + (poseB.rx - poseA.rx) * sFrac,
+            poseA.ry + (poseB.ry - poseA.ry) * sFrac,
+            poseA.rz + (poseB.rz - poseA.rz) * sFrac
+          );
+          m.scale.set(
+            poseA.sx + (poseB.sx - poseA.sx) * sFrac,
+            poseA.sy + (poseB.sy - poseA.sy) * sFrac,
+            poseA.sz + (poseB.sz - poseA.sz) * sFrac
+          );
+
+          // Monochrome at rest, rich saturated industrial gradient on 3D hover
+          const gradT = (i % 16) / 15;
+          tmpMono.copy(MONO_DARK).lerp(MONO_LIGHT, 0.28 + gradT * 0.65);
+          tmpColorA.copy(palA[0]).lerp(palA[1], gradT);
+          tmpColorB.copy(palB[0]).lerp(palB[1], gradT);
+          tmpColorA.lerp(tmpColorB, sFrac);
+
+          bladeMaterials[i].color.copy(tmpMono).lerp(tmpColorA, colorReveal);
+          bladeMaterials[i].roughness = 0.28 - colorReveal * 0.08;
+        }
+
+        renderer.render(scene3d, camera);
+      }
+
+      let loopStarted = false;
+      function startLoop() {
+        if (loopStarted) return;
+        loopStarted = true;
+        lastTime = performance.now();
+        updateSceneVisibility(currentScrollChapter);
+        requestAnimationFrame(animate);
+      }
+      window.onload = startLoop;
+      if (document.readyState === 'complete' || document.readyState === 'interactive') {
+        startLoop();
+      }
+    })();
+  </script>
+</body>
+</html>

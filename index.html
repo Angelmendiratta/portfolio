@@ -622,6 +622,23 @@
       line-height: 1.66;
       color: var(--ink-secondary);
     }
+    .detail-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .detail-list li {
+      font-size: 0.88rem;
+      line-height: 1.55;
+      color: var(--ink-secondary);
+      padding-left: 14px;
+      border-left: 1px solid var(--border-strong);
+    }
+    .detail-list strong {
+      color: var(--ink);
+      font-weight: 600;
+    }
     .detail-tags {
       display: flex;
       flex-wrap: wrap;
@@ -1047,7 +1064,9 @@
             <button type="button" class="chip-btn is-active" data-triton="t4">T4 sm_75 (Scalar)</button>
             <button type="button" class="chip-btn" data-triton="a100">A100 sm_80+ (MMA)</button>
             <button type="button" class="chip-btn" data-triton="dropout">Seeded Dropout</button>
-          </div>
+            <button type="button" class="chip-btn" data-triton="layernorm">LayerNorm Bwd</button>
+            <button type="button" class="chip-btn" data-triton="rmsnorm">RMSNorm (2.39x T4)</button>
+        </div>
           <p class="widget-note" id="triton-note">
             PTX inspection proved tl.dot lowers to scalar fma.rn.f32 on Tesla T4 sm_75, explaining the 1.2 TFLOPS ceiling despite autotuning.
           </p>
@@ -1196,12 +1215,20 @@
           kicker: 'Act 05 · Current Focus',
           title: 'Triton GPU Kernel Suite',
           summary:
-            'Five foundational GPU kernels written from scratch in OpenAI Triton, numerically verified against PyTorch, benchmarked with do_bench, and inspected at the PTX assembly level.',
-          built:
-            'Implemented 01 Vector Addition, 02 Fused Softmax (SRAM row fusion), 03 Autotuned FP16 Tiled MatMul with Tesla T4 sm_75 PTX analysis, 04 Low Memory Seeded Dropout using stateless Philox RNG, and 05 Fused LayerNorm Forward + Backward wrapped in torch.autograd.Function with spin locked partial dw and db reductions.',
-          honestNote:
-            'Benchmarking MatMul on Colab free tier Tesla T4 (sm_75) capped around 1.2 TFLOPS because modern Triton lowers tl.dot to scalar fma.rn.f32 below sm_80. Re running on sm_80+ Ampere or Ada hardware is planned next.',
-          stack: ['OpenAI Triton', 'PyTorch Autograd', 'CUDA Fundamentals', 'PTX Assembly', 'FP16 / FP32'],
+            'Six GPU kernels written from scratch in OpenAI Triton, verified against PyTorch, benchmarked in GB/s and TFLOPS, and inspected at the PTX assembly level.',
+          built: [
+            '<strong>01 Vector Add</strong> — 1D coalesced loads and boundary masking.',
+            '<strong>02 Fused Softmax</strong> — Single-pass SRAM row reduction.',
+            '<strong>03 Autotuned FP16 MatMul</strong> — 2D tiled <code>tl.dot</code> with T4 <code>sm_75</code> PTX analysis.',
+            '<strong>04 Seeded Dropout</strong> — Stateless Philox RNG with zero stored mask.',
+            '<strong>05 Fused LayerNorm</strong> — Forward + backward <code>autograd.Function</code> with spin-locked <code>dw</code>/<code>db</code>.',
+            '<strong>06 Fused RMSNorm</strong> — Forward + backward peaking at <strong>231.9 GB/s (1.43×)</strong> fwd and <strong>242.1 GB/s (2.39×)</strong> bwd on T4.',
+          ],
+          honestNote: [
+            '<strong>MatMul on Tesla T4 (sm_75):</strong> Capped near 1.2 TFLOPS because Triton lowers <code>tl.dot</code> to scalar <code>fma.rn.f32</code> below <code>sm_80</code>.',
+            '<strong>LayerNorm vs. RMSNorm backward:</strong> LayerNorm spilled T4 registers past <code>N=4096</code> (59.5 GB/s at <code>N=8192</code>). Dropping mean and <code>partial_db</code> in RMSNorm fixed the cliff, holding <strong>158.3 GB/s (1.56× PyTorch)</strong> at <code>N=8192</code>.',
+          ],
+          stack: ['OpenAI Triton', 'PyTorch Autograd', 'PTX Assembly', 'FP16 / FP32', 'GB/s Profiling'],
           links: [
             { label: 'triton-gpu-programming- ↗', url: 'https://github.com/Angelmendiratta/triton-gpu-programming-' },
           ],
@@ -1213,7 +1240,7 @@
           cat: 'original',
           label: 'Original',
           title: 'triton-gpu-programming-',
-          desc: 'Five custom GPU kernels in OpenAI Triton (Vector Add, Fused Softmax, Autotuned FP16 MatMul, Seeded Philox Dropout, Fused LayerNorm Fwd + Bwd) with PyTorch parity checks and Tesla T4 sm_75 PTX assembly inspection.',
+          desc: 'Six custom GPU kernels in OpenAI Triton (Vector Add, Fused Softmax, Autotuned FP16 MatMul, Seeded Philox Dropout, Fused LayerNorm Fwd + Bwd, and Fused RMSNorm Fwd + Bwd up to 2.39x faster than PyTorch on Tesla T4) with PyTorch parity checks, fp16 GB/s profiling, and sm_75 PTX assembly inspection.',
           date: '2026 · Active',
           link: 'https://github.com/Angelmendiratta/triton-gpu-programming-',
         },
@@ -1277,7 +1304,7 @@
           cat: 'skills',
           label: 'GPU & ML',
           title: 'OpenAI Triton, PyTorch Autograd, CUDA Fundamentals, PTX Inspection',
-          desc: 'Memory coalescing, SRAM tiling, mixed precision FP16/FP32 accumulation, and kernel benchmarking in GB/s and TFLOPS.',
+          desc: 'Memory coalescing, SRAM tiling, mixed precision FP16/FP32 accumulation, register pressure analysis, and kernel benchmarking in GB/s and TFLOPS.',
           date: 'Systems',
           link: '',
         },
@@ -1388,6 +1415,8 @@
         t4: 'PTX inspection proved tl.dot lowers to scalar fma.rn.f32 on Tesla T4 sm_75, explaining the 1.2 TFLOPS ceiling despite autotuning.',
         a100: 'On sm_80+ Ampere and Ada GPUs, the exact same kernel lowers tl.dot to mma.sync Tensor Core instructions for tiled matrix throughput.',
         dropout: 'Stateless Philox RNG regenerates the keep mask from one int32 seed, saving gigabytes of HBM compared to storing boolean mask tensors.',
+        layernorm: 'Two stage autograd backward with spin locked partial dw and db. Keeping all fp32 intermediates live spills Tesla T4 registers past N=4096, dropping to 59.5 GB/s at N=8192.',
+        rmsnorm: 'Drops mean subtraction, bias, and partial db to cut fp32 register pressure. Peaked at 231.9 GB/s (1.43x) fwd and 242.1 GB/s (2.39x) bwd on T4, holding 158.3 GB/s (1.56x) at N=8192.',
       };
       const dropoutRow = document.getElementById('dropout-row');
       const dropoutSlider = document.getElementById('dropout-slider');
@@ -1436,15 +1465,18 @@
               `<a href="${l.url}" target="_blank" rel="noopener noreferrer" class="detail-repo-link">${l.label}</a>`
           )
           .join('');
-
+        const renderField = (val) =>
+          Array.isArray(val)
+            ? `<ul class="detail-list">${val.map((item) => `<li>${item}</li>`).join('')}</ul>`
+            : `<p>${val}</p>`;
         document.getElementById('detail-content').innerHTML = `
           <div class="detail-block">
-            <h4>Overview</h4>
-            <p>${d.summary}</p>
+            <h4>What I Built</h4>
+            ${renderField(d.built)}
           </div>
           <div class="detail-block">
-            <h4>What I Built</h4>
-            <p>${d.built}</p>
+            <h4>Honest Scope &amp; Notes</h4>
+            ${renderField(d.honestNote)}
           </div>
           <div class="detail-block">
             <h4>Honest Scope &amp; Notes</h4>
@@ -1820,22 +1852,33 @@
           let sy = 0.72;
 
           if (demoState.tritonMode === 't4') {
-            // Sequential scalar fma wave
-            const activeIdx = Math.floor((t * 28) % BLADE_COUNT);
-            const dist = Math.abs(i - activeIdx);
-            z = dist < 4 ? (1 - dist / 4) * 0.55 : 0;
-          } else if (demoState.tritonMode === 'a100') {
-            // 4x4 Tensor Core MMA tile burst
-            const tileId = Math.floor(row / 2) * 4 + Math.floor(col / 4);
-            const activeTile = Math.floor((t * 3.2) % 16);
-            z = tileId === activeTile ? 0.65 : Math.sin(t * 2 + tileId) * 0.08;
-            sy = tileId === activeTile ? 1.05 : 0.72;
-          } else {
-            // Seeded Philox Dropout
-            const dropped = bladeSeeds[i] < demoState.dropoutP;
-            z = dropped ? -0.65 : 0.25;
-            sy = dropped ? 0.22 : 0.88;
-          }
+         // Sequential scalar fma wave
+         const activeIdx = Math.floor((t * 28) % BLADE_COUNT);
+         const dist = Math.abs(i - activeIdx);
+         z = dist < 4 ? (1 - dist / 4) * 0.55 : 0;
+       } else if (demoState.tritonMode === 'a100') {
+         // 4x4 Tensor Core MMA tile burst
+         const tileId = Math.floor(row / 2) * 4 + Math.floor(col / 4);
+         const activeTile = Math.floor((t * 3.2) % 16);
+         z = tileId === activeTile ? 0.65 : Math.sin(t * 2 + tileId) * 0.08;
+         sy = tileId === activeTile ? 1.05 : 0.72;
+       } else if (demoState.tritonMode === 'layernorm') {
+         // Row-wise norm that visibly stalls/jitters on wide outer columns (T4 register spill past N=4096)
+         const wave = Math.sin(t * 2.6 - row * 0.55);
+         const isSpillCol = col >= 12;
+         z = isSpillCol ? Math.sin(t * 10.0 + i) * 0.14 - 0.18 : wave * 0.34;
+         sy = isSpillCol ? 0.42 : 0.72 + Math.max(0, wave) * 0.25;
+       } else if (demoState.tritonMode === 'rmsnorm') {
+         // Clean, fast full-row sweep across all 16 columns with zero register spill
+         const sweep = Math.sin(t * 4.8 - row * 0.65 - col * 0.08);
+         z = sweep * 0.42;
+         sy = 0.78 + Math.max(0, sweep) * 0.28;
+       } else {
+         // Seeded Philox Dropout
+         const dropped = bladeSeeds[i] < demoState.dropoutP;
+         z = dropped ? -0.65 : 0.25;
+         sy = dropped ? 0.22 : 0.88;
+       }
 
           out.x = x;
           out.y = y;

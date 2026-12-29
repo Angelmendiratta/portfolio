@@ -5,7 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Angel Mendiratta · Engineering Story</title>
 
-  <!-- Fonts: Fraunces (Editorial Display Serif), Plus Jakarta Sans (Body), IBM Plex Mono (Technical) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
@@ -13,7 +12,6 @@
     rel="stylesheet"
   />
 
-  <!-- Three.js r128 for 3D Kinetic Sculpture -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 
   <style>
@@ -64,14 +62,12 @@
       text-decoration: none;
     }
 
-    /* Native Scroll Track (7 chapters x 100vh) */
     #scroll-spacer {
       width: 100%;
       height: 700vh;
       pointer-events: none;
     }
 
-    /* Fixed Stage Layer */
     #stage {
       position: fixed;
       inset: 0;
@@ -82,7 +78,6 @@
       pointer-events: none;
     }
 
-    /* 3D Canvas Layer (hidden on Acts 00 and 01, fades in cleanly from Act 02) */
     #bg-canvas {
       position: fixed;
       inset: 0;
@@ -94,7 +89,6 @@
       pointer-events: auto;
     }
 
-    /* WebGL Fallback Graphic */
     #webgl-fallback {
       position: fixed;
       top: 0;
@@ -114,9 +108,6 @@
       opacity: 0.72;
     }
 
-    /* ==========================================================================
-       TOP BAR & RIGHT CHAPTER RAIL (HIDDEN ON ACT 00)
-       ========================================================================== */
     .topbar {
       position: fixed;
       top: 0;
@@ -187,7 +178,6 @@
       background: rgba(255, 255, 255, 0.08);
     }
 
-    /* Right Chapter Navigation Rail */
     .chapter-rail {
       position: fixed;
       right: clamp(16px, 2.5vw, 32px);
@@ -231,9 +221,6 @@
       transform: scale(1.6);
     }
 
-    /* ==========================================================================
-       CHAPTER SCENES (ZERO OVERLAP CROSSFADE)
-       ========================================================================== */
     .chapter-scene {
       position: absolute;
       inset: 0;
@@ -249,7 +236,6 @@
       pointer-events: none;
     }
 
-    /* ACT 00 · OPENING SCREEN */
     .scene-opening {
       flex-direction: column;
       justify-content: center;
@@ -309,7 +295,6 @@
       50% { transform: translateY(5px); opacity: 1; }
     }
 
-    /* EDITORIAL LEFT COLUMN (ACTS 02 TO 05) */
     .chapter-col {
       width: min(475px, 45vw);
       margin-left: clamp(28px, 6.5vw, 96px);
@@ -347,7 +332,6 @@
       margin-bottom: 24px;
     }
 
-    /* ACT 01 · MEET ANGEL! SPLIT LAYOUT (EDITORIAL PORTRAIT ON RIGHT, NO 3D) */
     .scene-intro {
       justify-content: center;
       padding: 0 clamp(28px, 6.5vw, 96px);
@@ -386,7 +370,6 @@
       height: 100%;
       object-fit: cover;
       object-position: 50% 45%;
-      /* Crops the outer letterbox bars while keeping a natural, zoomed-out framing */
       transform: scale(1.22);
       display: block;
       filter: contrast(1.03) saturate(0.95);
@@ -413,7 +396,6 @@
       color: var(--ink-muted);
     }
 
-    /* COMPACT INTERACTIVE MICRO-WIDGETS */
     .widget-box {
       border-top: 1px solid var(--border);
       padding-top: 18px;
@@ -452,7 +434,6 @@
       min-height: 44px;
     }
 
-    /* Slider for Triton Seeded Dropout */
     .dropout-row {
       display: none;
       align-items: center;
@@ -471,7 +452,12 @@
       cursor: pointer;
     }
 
-    /* Chapter Footer Action */
+    .chapter-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 18px;
+    }
     .story-link {
       display: inline-flex;
       align-items: center;
@@ -489,7 +475,6 @@
       opacity: 0.88;
     }
 
-    /* ACT 06 · CLOSING SCREEN */
     .scene-closing {
       flex-direction: column;
       justify-content: center;
@@ -543,10 +528,16 @@
       color: var(--bg);
       border-color: var(--ink);
     }
+    .closing-btn.is-primary {
+      background: var(--ink);
+      color: var(--bg);
+      border-color: var(--ink);
+      font-weight: 500;
+    }
+    .closing-btn.is-primary:hover {
+      opacity: 0.88;
+    }
 
-    /* ==========================================================================
-       SLIDE-OVER DETAIL DRAWER (#detail-modal)
-       ========================================================================== */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -672,9 +663,6 @@
       color: var(--bg);
     }
 
-    /* ==========================================================================
-       COMPLETE INDEX MODAL (#index-modal · SPACIOUS 920PX SWISS LEDGER)
-       ========================================================================== */
     .index-backdrop {
       position: fixed;
       inset: 0;
@@ -709,6 +697,11 @@
       justify-content: space-between;
       gap: 16px;
       margin-bottom: 16px;
+    }
+    .index-head-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
     }
     .index-title {
       font-family: 'Fraunces', Georgia, serif;
@@ -778,7 +771,6 @@
       border-color: var(--ink);
     }
 
-    /* Toast Notification */
     #toast {
       position: fixed;
       bottom: 28px;
@@ -800,9 +792,6 @@
       transform: translateX(-50%) translateY(0);
     }
 
-    /* ==========================================================================
-       RESPONSIVE MOBILE LAYOUT
-       ========================================================================== */
     @media (max-width: 899px) {
       .topbar {
         grid-template-columns: auto 1fr;
@@ -889,13 +878,10 @@
   </style>
 </head>
 <body>
-  <!-- Native Scroll Track -->
   <div id="scroll-spacer" aria-hidden="true"></div>
 
-  <!-- 3D Three.js Canvas (Acts 02 to 06) -->
   <canvas id="bg-canvas" aria-hidden="true"></canvas>
 
-  <!-- WebGL Fallback Graphic -->
   <div id="webgl-fallback" aria-hidden="true">
     <svg class="fallback-svg" viewBox="0 0 240 240" fill="none" xmlns="http://www.w3.org/2000/svg">
       <circle cx="120" cy="120" r="88" stroke="rgba(255,255,255,0.22)" stroke-width="1" />
@@ -904,30 +890,27 @@
     </svg>
   </div>
 
-  <!-- Top Navigation Bar (hidden on Act 00) -->
   <header class="topbar" id="topbar">
     <button type="button" class="nav-brand" data-chapter="0">Angel Mendiratta</button>
     <div class="chapter-counter" id="chapter-counter">01 / 06 · Meet Angel</div>
     <div class="topbar-actions">
+      <button type="button" class="nav-pill" data-resume-download title="Download Resume PDF">Resume ↓</button>
       <button type="button" class="nav-pill" id="material-toggle" title="Reveal 3D material colors (C)">Material (C)</button>
       <button type="button" class="nav-pill" id="index-open-btn" title="Open complete index (I)">Index (I)</button>
     </div>
   </header>
 
-  <!-- Right Chapter Rail (hidden on Act 00) -->
   <nav class="chapter-rail" id="chapter-rail" aria-label="Story chapters">
     <button type="button" class="rail-dot is-active" data-chapter="0" aria-label="Opening"></button>
     <button type="button" class="rail-dot" data-chapter="1" aria-label="Meet Angel"></button>
-    <button type="button" class="rail-dot" data-chapter="2" aria-label="Early Python"></button>
-    <button type="button" class="rail-dot" data-chapter="3" aria-label="Open Source and NyayAI"></button>
+    <button type="button" class="rail-dot" data-chapter="2" aria-label="Data and Full Stack"></button>
+    <button type="button" class="rail-dot" data-chapter="3" aria-label="Open Source and Civic Tech"></button>
     <button type="button" class="rail-dot" data-chapter="4" aria-label="Cloud Chatbots on AWS"></button>
     <button type="button" class="rail-dot" data-chapter="5" aria-label="Triton GPU Kernels"></button>
     <button type="button" class="rail-dot" data-chapter="6" aria-label="Closing"></button>
   </nav>
 
-  <!-- Fixed Editorial Stage -->
   <main id="stage">
-    <!-- ACT 00 · OPENING (PURE DEEP MATTE BLACK, ZERO 3D, ZERO TOP CHROME) -->
     <section class="chapter-scene scene-opening is-active" data-scene="0" aria-label="Opening">
       <h1 class="opening-headline">Let me show you how I got here.</h1>
       <button type="button" class="scroll-cue" data-chapter="1" aria-label="Scroll to begin">
@@ -936,7 +919,6 @@
       </button>
     </section>
 
-    <!-- ACT 01 · MEET ANGEL! (CLEAN EDITORIAL PORTRAIT ON RIGHT, ZERO 3D GRAPHIC) -->
     <section class="chapter-scene scene-intro" data-scene="1" aria-label="Meet Angel">
       <div class="intro-split">
         <div class="chapter-col">
@@ -946,7 +928,7 @@
           </div>
           <h2 class="chapter-heading">Meet Angel!</h2>
           <p class="chapter-copy">
-            I am Angel Mendiratta, a Computer Science undergrad at IPS Academy and an AI Software Developer Intern at Cloud Ladder Consulting. I like taking systems apart until I understand what actually happens underneath.
+            I am Angel Mendiratta, a Computer Science undergrad at IPS Academy (9.2 GPA) and an AI Software Developer Intern at Cloud Ladder Consulting. I like taking systems apart until I understand what actually happens underneath.
           </p>
 
           <div class="widget-box">
@@ -956,44 +938,48 @@
               <button type="button" class="chip-btn" data-intro="fact">Fun fact</button>
             </div>
             <p class="widget-note" id="intro-note">
-              Writing fused GPU kernels in OpenAI Triton, checking compiled PTX assembly on Tesla T4 hardware, and building serverless AI workflows on AWS.
+              Writing fused GPU kernels in OpenAI Triton, inspecting compiled PTX assembly on Tesla T4 hardware, and building serverless AI workflows on AWS.
             </p>
           </div>
 
-          <button type="button" class="story-link" data-detail="1">Read the full story ↗</button>
+          <div class="chapter-actions">
+            <button type="button" class="story-link" data-detail="1">Read the full story ↗</button>
+            <button type="button" class="story-link" data-resume-download>Download Resume ↓</button>
+          </div>
         </div>
 
         <div class="portrait-showcase">
           <div class="portrait-card">
             <img
-              src="IMG-20260702-WA0005.jpg"
+              id="portrait-img"
+              src="./IMG-20260702-WA0005.jpg"
               alt="Portrait of Angel Mendiratta"
               class="portrait-img"
-              onerror="this.style.display='none'; document.getElementById('portrait-fallback').style.display='flex';"
+              loading="eager"
+              decoding="async"
             />
             <div class="portrait-fallback" id="portrait-fallback">AM</div>
           </div>
-          <span class="portrait-caption">B.Tech CSE (2025 to 2029) · IPS Academy</span>
+          <span class="portrait-caption">B.Tech CSE (2025 to 2029) · GPA 9.2/10.0</span>
         </div>
       </div>
     </section>
 
-    <!-- ACT 02 · EARLY PYTHON & DATA FOUNDATIONS -->
-    <section class="chapter-scene" data-scene="2" aria-label="Early Python and Foundations">
+    <section class="chapter-scene" data-scene="2" aria-label="Data Analysis and Full Stack Foundations">
       <div class="chapter-col">
-        <div class="chapter-label">02 · Foundations · 2025</div>
-        <h2 class="chapter-heading">Small scripts that refused to stay small.</h2>
+        <div class="chapter-label">02 · Data &amp; Full Stack · 2025</div>
+        <h2 class="chapter-heading">From messy datasets to full stack apps.</h2>
         <p class="chapter-copy">
-          It started with C fundamentals, Python scripts, and figuring out how live APIs and messy HTML actually behave once they leave a textbook.
+          I started by cleaning business datasets and shipping KPI dashboards at CyConnect, then moved into full stack product builds at Future Interns.
         </p>
 
         <div class="widget-box">
           <div class="pill-row" id="foundations-tabs">
-            <button type="button" class="chip-btn is-active" data-found="weather">Weather Dashboard</button>
-            <button type="button" class="chip-btn" data-found="scraper">Blog Scraper</button>
+            <button type="button" class="chip-btn is-active" data-found="cyconnect">CyConnect Data</button>
+            <button type="button" class="chip-btn" data-found="future">Future Interns</button>
           </div>
           <p class="widget-note" id="foundations-note">
-            Pulled real time forecast JSON from external APIs, handled failed responses gracefully, and mapped raw payloads into a clean interface.
+            Cleaned and queried business datasets with Python, SQL, and Excel, turning raw tables into KPI dashboards in Power BI and Tableau.
           </p>
         </div>
 
@@ -1001,22 +987,22 @@
       </div>
     </section>
 
-    <!-- ACT 03 · OPEN SOURCE & NYAYAI -->
-    <section class="chapter-scene" data-scene="3" aria-label="Open Source and NyayAI">
+    <section class="chapter-scene" data-scene="3" aria-label="Open Source, Civic Tech, and Research">
       <div class="chapter-col">
-        <div class="chapter-label">03 · Public Code &amp; Civic Tech</div>
+        <div class="chapter-label">03 · Public Code, Testing &amp; Civic Tech</div>
         <h2 class="chapter-heading">Shipping code where other people read it.</h2>
         <p class="chapter-copy">
-          I moved from solo repositories into real open source maintenance with OWASP and built NyayAI to audit Indian government scheme datasets for hidden bias.
+          I moved into open source with a merged PR in OWASP Nest, tested the Solarch backend at Xvertere, and built NyayAI to audit welfare datasets for demographic bias.
         </p>
 
         <div class="widget-box">
           <div class="pill-row" id="public-tabs">
-            <button type="button" class="chip-btn is-active" data-pub="nyayai">NyayAI Auditor</button>
-            <button type="button" class="chip-btn" data-pub="owasp">OWASP Contributions</button>
+            <button type="button" class="chip-btn is-active" data-pub="nyayai">NyayAI</button>
+            <button type="button" class="chip-btn" data-pub="owasp">OWASP Nest</button>
+            <button type="button" class="chip-btn" data-pub="solarch">Solarch &amp; Wreath</button>
           </div>
           <p class="widget-note" id="public-note">
-            Scans CSV scheme datasets to flag caste, gender, and regional disparity before policies reach production.
+            React, FastAPI, and Firebase web app that inspects welfare CSV datasets for demographic bias and generates multilingual explanations.
           </p>
         </div>
 
@@ -1024,13 +1010,12 @@
       </div>
     </section>
 
-    <!-- ACT 04 · CLOUD CHATBOTS ON AWS -->
     <section class="chapter-scene" data-scene="4" aria-label="AWS Serverless Chatbots">
       <div class="chapter-col">
         <div class="chapter-label">04 · Cloud Ladder Consulting · AWS</div>
         <h2 class="chapter-heading">From local scripts to serverless AI.</h2>
         <p class="chapter-copy">
-          At Cloud Ladder Consulting, I wired together Amazon Lex V2, AWS Lambda, API Gateway, and Bedrock to run dynamic consultation forms and dual assistant routing.
+          At Cloud Ladder Consulting, I built 3 serverless chatbots including a WhatsApp bot on Amazon Connect, then unified them into one multi turn system with Lex V2, Lambda, DynamoDB, and Bedrock.
         </p>
 
         <div class="widget-box">
@@ -1042,7 +1027,7 @@
             <button type="button" class="chip-btn" data-aws="4">05 Bedrock</button>
           </div>
           <p class="widget-note" id="aws-note">
-            Click any tier to fire a live request pulse up the 3D orbital spire. API Gateway validates and throttles incoming chat sessions first.
+            Click any tier to fire a live request pulse up the 3D orbital spire. API Gateway and Amazon Connect route incoming web and WhatsApp sessions first.
           </p>
         </div>
 
@@ -1050,23 +1035,23 @@
       </div>
     </section>
 
-    <!-- ACT 05 · TRITON GPU KERNELS -->
     <section class="chapter-scene" data-scene="5" aria-label="Triton GPU Programming">
       <div class="chapter-col">
         <div class="chapter-label">05 · Now · GPU Performance Engineering</div>
         <h2 class="chapter-heading">Peeking under the hood of PyTorch.</h2>
         <p class="chapter-copy">
-          Calling matrix multiply was easy, so I decided to write the GPU kernels myself in OpenAI Triton and verify them against PyTorch all the way down to PTX assembly.
+          Calling matrix multiply was easy, so I wrote 7 fused GPU kernels myself in OpenAI Triton, wired them into PyTorch autograd, and verified them down to PTX assembly.
         </p>
 
         <div class="widget-box">
           <div class="pill-row" id="triton-tabs">
-            <button type="button" class="chip-btn is-active" data-triton="t4">T4 sm_75 (Scalar)</button>
-            <button type="button" class="chip-btn" data-triton="a100">A100 sm_80+ (MMA)</button>
+            <button type="button" class="chip-btn is-active" data-triton="t4">T4 sm_75</button>
+            <button type="button" class="chip-btn" data-triton="a100">A100 sm_80+</button>
             <button type="button" class="chip-btn" data-triton="dropout">Seeded Dropout</button>
-            <button type="button" class="chip-btn" data-triton="layernorm">LayerNorm Bwd</button>
-            <button type="button" class="chip-btn" data-triton="rmsnorm">RMSNorm (2.39x T4)</button>
-        </div>
+            <button type="button" class="chip-btn" data-triton="layernorm">LayerNorm</button>
+            <button type="button" class="chip-btn" data-triton="rmsnorm">RMSNorm</button>
+            <button type="button" class="chip-btn" data-triton="crossentropy">Cross-Entropy</button>
+          </div>
           <p class="widget-note" id="triton-note">
             PTX inspection proved tl.dot lowers to scalar fma.rn.f32 on Tesla T4 sm_75, explaining the 1.2 TFLOPS ceiling despite autotuning.
           </p>
@@ -1081,7 +1066,6 @@
       </div>
     </section>
 
-    <!-- ACT 06 · CLOSING -->
     <section class="chapter-scene scene-closing" data-scene="6" aria-label="Closing">
       <div class="closing-inner">
         <h2 class="closing-headline">Still building, still curious, and open to what comes next.</h2>
@@ -1089,6 +1073,7 @@
           If you are looking to work together, want to talk about GPU kernels and cloud AI, or just want to say hi, slide into my DMs or send an email anytime.
         </p>
         <div class="closing-links">
+          <button type="button" class="closing-btn is-primary" data-resume-download>Download Resume ↓</button>
           <a href="https://github.com/Angelmendiratta" target="_blank" rel="noopener noreferrer" class="closing-btn">GitHub ↗</a>
           <a href="https://linkedin.com/in/m-angel" target="_blank" rel="noopener noreferrer" class="closing-btn">LinkedIn ↗</a>
           <button type="button" class="closing-btn" id="copy-email-btn">Copy Email</button>
@@ -1098,7 +1083,6 @@
     </section>
   </main>
 
-  <!-- Slide-Over Detail Drawer -->
   <div class="modal-backdrop" id="detail-modal" role="dialog" aria-modal="true" aria-labelledby="detail-title">
     <div class="drawer-panel">
       <div class="drawer-head">
@@ -1112,40 +1096,58 @@
     </div>
   </div>
 
-  <!-- Complete Index Modal -->
   <div class="index-backdrop" id="index-modal" role="dialog" aria-modal="true" aria-labelledby="index-title">
     <div class="index-panel">
       <div class="index-sticky-head">
         <div class="index-head-top">
           <h3 class="index-title" id="index-title">Complete Index</h3>
-          <button type="button" class="close-btn" id="close-index">Close [ESC]</button>
+          <div class="index-head-actions">
+            <button type="button" class="close-btn" data-resume-download>Resume PDF ↓</button>
+            <button type="button" class="close-btn" id="close-index">Close [ESC]</button>
+          </div>
         </div>
         <div class="index-tabs" id="index-tabs">
           <button type="button" class="chip-btn is-active" data-filter="all">All</button>
           <button type="button" class="chip-btn" data-filter="original">Original Projects</button>
-          <button type="button" class="chip-btn" data-filter="oss">Open Source</button>
+          <button type="button" class="chip-btn" data-filter="oss">Open Source &amp; Research</button>
           <button type="button" class="chip-btn" data-filter="exp">Experience &amp; Education</button>
-          <button type="button" class="chip-btn" data-filter="skills">Skills</button>
+          <button type="button" class="chip-btn" data-filter="skills">Skills &amp; Certs</button>
         </div>
       </div>
       <div class="index-scroll-body" id="index-list"></div>
     </div>
   </div>
 
-  <!-- Copy Toast -->
   <div id="toast" role="status" aria-live="polite">Copied! Say hi anytime.</div>
 
   <script>
     (function () {
       'use strict';
 
-      /* ========================================================================
-         1. PORTFOLIO DATA (FACTUAL, HONEST SCOPE, ZERO DASHES IN PROSE)
-         ======================================================================== */
+      const portraitEl = document.getElementById('portrait-img');
+      const portraitFallback = document.getElementById('portrait-fallback');
+      if (portraitEl) {
+        const portraitSources = [
+          './IMG-20260702-WA0005.jpg',
+          'https://raw.githubusercontent.com/Angelmendiratta/portfolio/main/IMG-20260702-WA0005.jpg',
+          'https://raw.githubusercontent.com/Angelmendiratta/portfolio/master/IMG-20260702-WA0005.jpg',
+        ];
+        let pIdx = 0;
+        portraitEl.addEventListener('error', () => {
+          pIdx += 1;
+          if (pIdx < portraitSources.length) {
+            portraitEl.src = portraitSources[pIdx];
+          } else {
+            portraitEl.style.display = 'none';
+            if (portraitFallback) portraitFallback.style.display = 'flex';
+          }
+        });
+      }
+
       const CHAPTER_NAMES = [
         '00 / 06 · Opening',
         '01 / 06 · Meet Angel',
-        '02 / 06 · Foundations',
+        '02 / 06 · Data & Full Stack',
         '03 / 06 · Public Code',
         '04 / 06 · Cloud AI',
         '05 / 06 · GPU Kernels',
@@ -1157,78 +1159,91 @@
           kicker: 'Act 01 · Background',
           title: 'Angel Mendiratta',
           summary:
-            'B.Tech Computer Science undergraduate (2025 to 2029) at IPS Academy, Indore, and AI Software Developer Intern at Cloud Ladder Consulting. Focused on understanding systems from cloud APIs down to GPU memory execution.',
-          built:
-            'Created NyayAI, an automated bias auditor for Indian government schemes that analyzes CSV datasets to flag caste, gender, and regional bias. Contributed modernized AWS serverless secrets documentation in Python to OWASP CheatSheetSeries and investigated Windows compatibility issues (uvloop and os.geteuid) in OWASP Nettacker.',
+            'B.Tech Computer Science Engineering undergraduate (Jul 2025 to Jul 2029, GPA 9.2/10.0) at IPS Academy, Indore, and AI Software Developer Intern at Cloud Ladder Consulting.',
+          built: [
+            '<strong>Coursework:</strong> Data Structures, Computer Architecture, Data Communications, and Probability &amp; Statistics.',
+            '<strong>Focus Areas:</strong> GPU kernel optimization in OpenAI Triton, serverless AI systems on AWS, and full stack web engineering.',
+            '<strong>Hackathons &amp; Certs:</strong> Bharatiya Antariksh Hackathon 2026 participant, Red Hat Linux Fundamentals, and Microsoft C++ Programming Fundamentals.',
+          ],
           honestNote:
-            'NyayAI is an original prototype focused on transparent CSV auditing; OWASP work consists of community contributions, documentation updates, and issue triage rather than original repo ownership.',
-          stack: ['LLM APIs', 'JavaScript', 'Python', 'OWASP', 'AWS Secrets', 'Open Source'],
+            'Still early in my degree, so I prefer building small, verifiable systems from scratch and measuring real behavior over collecting buzzwords.',
+          stack: ['Python', 'C++', 'TypeScript', 'PyTorch', 'OpenAI Triton', 'AWS', 'Linux'],
           links: [
             { label: 'GitHub Profile ↗', url: 'https://github.com/Angelmendiratta' },
             { label: 'LinkedIn ↗', url: 'https://linkedin.com/in/m-angel' },
           ],
         },
         2: {
-          kicker: 'Act 02 · Original Starter Projects',
-          title: 'Early Python & Web Foundations',
+          kicker: 'Act 02 · Internships & Foundations',
+          title: 'Data Analysis & Full Stack Development',
           summary:
-            'Before diving into cloud orchestration or GPU programming, I learned by wiring up small end to end tools that touched real external data.',
-          built:
-            'Built a Weather Dashboard consuming live forecast APIs and a Blog Scraper powered by BeautifulSoup to parse real HTML structures, alongside core C data structures and memory exercises at IPS Academy.',
+            'My first two internships taught me how real business data and production frontend flows behave outside classroom assignments.',
+          built: [
+            '<strong>CyConnect (Sep 2025 to Nov 2025):</strong> Business Data Analyst Intern. Cleaned and queried business datasets with Python, SQL, and Excel, and built KPI dashboards in Power BI and Tableau.',
+            '<strong>Future Interns (Nov 2025 to Dec 2025):</strong> Full Stack Developer Intern. Built an e-commerce cart and checkout flow with React, Node.js, Express, and MongoDB, plus a responsive portfolio site using Vite and Tailwind CSS.',
+          ],
           honestNote:
-            'These were foundational learning builds rather than production services. They taught me error handling, data cleaning, and version control discipline.',
-          stack: ['Python', 'BeautifulSoup', 'REST APIs', 'C', 'JavaScript', 'Git'],
+            'These roles grounded me in clean SQL queries, API state management, and shipping responsive interfaces on tight timelines.',
+          stack: ['Python', 'SQL', 'Power BI', 'Tableau', 'React', 'Node.js', 'Express', 'MongoDB', 'Tailwind CSS'],
           links: [
             { label: 'View Repositories ↗', url: 'https://github.com/Angelmendiratta?tab=repositories' },
           ],
         },
         3: {
-          kicker: 'Act 03 · Civic Tech & Open Source',
-          title: 'NyayAI & OWASP Contributions',
+          kicker: 'Act 03 · Civic Tech, Open Source & Research',
+          title: 'NyayAI, OWASP Nest & Xvertere',
           summary:
-            'Stepped outside personal scripts into collaborative open source repositories and responsible AI tooling.',
-          built:
-            'Created NyayAI, an AI powered bias auditor for Indian government schemes that analyzes CSV datasets with Gemini AI to flag caste, gender, and regional bias. Contributed modernized AWS serverless secrets documentation in Python to OWASP CheatSheetSeries and investigated Windows compatibility issues (uvloop and os.geteuid) in OWASP Nettacker.',
+            'Stepped into collaborative open source repositories, backend platform testing, and responsible AI tooling.',
+          built: [
+            '<strong>NyayAI:</strong> Built a React, FastAPI, and Firebase web app to check welfare datasets for demographic bias and generate multilingual explanations with LLM APIs.',
+            '<strong>OWASP Nest:</strong> Merged a documentation PR fixing Windows, WSL, and Docker local setup steps for new contributors.',
+            '<strong>Solarch (Xvertere):</strong> Tested an open source TypeScript backend (10,000+ downloads) combining auth, SQLite storage, realtime APIs, and an admin UI across endpoints and edge cases.',
+            '<strong>Wreath (Xvertere):</strong> Built an India first TAM/SAM/SOM PCB/EDA research dataset and cross checked market estimates against primary sources.',
+          ],
           honestNote:
-            'NyayAI is an original prototype focused on transparent CSV auditing; OWASP work consists of community contributions, documentation updates, and issue triage rather than original repo ownership.',
-          stack: ['Gemini AI', 'JavaScript', 'Python', 'OWASP', 'AWS Secrets', 'Open Source'],
+            'NyayAI is an original project; OWASP Nest is a merged community PR; Solarch and Wreath are testing and market research contributions at Xvertere.',
+          stack: ['React', 'FastAPI', 'Firebase', 'TypeScript', 'SQLite', 'Docker', 'WSL', 'Linux'],
           links: [
             { label: 'nyayai Repo ↗', url: 'https://github.com/Angelmendiratta/nyayai' },
             { label: 'GitHub Profile ↗', url: 'https://github.com/Angelmendiratta' },
           ],
         },
         4: {
-          kicker: 'Act 04 · Cloud Ladder Consulting',
-          title: 'AWS Dynamic Consultation Chatbot',
+          kicker: 'Act 04 · Cloud Ladder Consulting (Jun 2026 to Dec 2026)',
+          title: 'AWS Serverless Multi-Turn Chatbots',
           summary:
-            'Designed and integrated cloud native conversational AI workflows capable of dynamic form generation, appointment booking, and dual assistant handoffs.',
-          built:
-            'Connected Amazon Lex V2, AWS Lambda, API Gateway, DynamoDB, and AWS Bedrock to maintain session state across multi turn conversations and route requests cleanly between specialized assistants.',
+            'Designed, built, and consolidated serverless conversational AI systems on AWS for remote production workflows.',
+          built: [
+            '<strong>3 Serverless Chatbots:</strong> Built with Amazon Lex V2, AWS Lambda, DynamoDB, Bedrock, and API Gateway, including a WhatsApp bot wired through Amazon Connect.',
+            '<strong>Unified Multi-Turn Architecture:</strong> Combined 3 separate chatbots into a single multi turn bot using Lex V2 Lambda code hooks and DynamoDB for session state.',
+            '<strong>Reliability Testing:</strong> Tested multi turn conversation flows, intent routing, and fallback error cases to catch broken states before deployment.',
+          ],
           honestNote:
-            'Built around serverless AWS primitives with a strong focus on clean API contracts, latency awareness, and predictable fallback handling.',
-          stack: ['Amazon Lex V2', 'AWS Lambda', 'API Gateway', 'DynamoDB', 'AWS Bedrock', 'Python'],
+            'Focused heavily on deterministic state transitions in DynamoDB and clean fallback handling so multi turn bots fail gracefully.',
+          stack: ['Amazon Lex V2', 'AWS Lambda', 'DynamoDB', 'AWS Bedrock', 'API Gateway', 'Amazon Connect', 'IAM'],
           links: [
             { label: 'aws-dynamic-chatbot ↗', url: 'https://github.com/Angelmendiratta/aws-dynamic-chatbot' },
           ],
         },
         5: {
           kicker: 'Act 05 · Current Focus',
-          title: 'Triton GPU Kernel Suite',
+          title: 'Triton GPU Kernel Suite (7 Kernels)',
           summary:
-            'Six GPU kernels written from scratch in OpenAI Triton, verified against PyTorch, benchmarked in GB/s and TFLOPS, and inspected at the PTX assembly level.',
+            'Seven fused GPU kernels written from scratch in OpenAI Triton, integrated with torch.autograd.Function, benchmarked in GB/s and TFLOPS, and inspected at the PTX assembly level.',
           built: [
-            '<strong>01 Vector Add</strong> — 1D coalesced loads and boundary masking.',
-            '<strong>02 Fused Softmax</strong> — Single-pass SRAM row reduction.',
-            '<strong>03 Autotuned FP16 MatMul</strong> — 2D tiled <code>tl.dot</code> with T4 <code>sm_75</code> PTX analysis.',
-            '<strong>04 Seeded Dropout</strong> — Stateless Philox RNG with zero stored mask.',
-            '<strong>05 Fused LayerNorm</strong> — Forward + backward <code>autograd.Function</code> with spin-locked <code>dw</code>/<code>db</code>.',
-            '<strong>06 Fused RMSNorm</strong> — Forward + backward peaking at <strong>231.9 GB/s (1.43×)</strong> fwd and <strong>242.1 GB/s (2.39×)</strong> bwd on T4.',
+            '<strong>01 Vector Add:</strong> 1D coalesced loads and boundary masking.',
+            '<strong>02 Fused Softmax:</strong> Single pass SRAM row reduction.',
+            '<strong>03 Autotuned FP16 MatMul:</strong> 2D tiled <code>tl.dot</code> with T4 <code>sm_75</code> PTX analysis.',
+            '<strong>04 Seeded Dropout:</strong> Stateless Philox RNG with zero stored mask.',
+            '<strong>05 Fused LayerNorm:</strong> Forward + backward reaching <strong>228.7 GB/s (1.44x)</strong> fwd and <strong>217.5 GB/s (1.94x)</strong> bwd on Tesla T4.',
+            '<strong>06 Fused RMSNorm:</strong> Single reduction norm peaking at <strong>231.9 GB/s (1.43x)</strong> fwd and <strong>242.1 GB/s (2.39x)</strong> bwd on T4.',
+            '<strong>07 Chunked Fused Cross-Entropy:</strong> Supports <code>ignore_index</code>, cutting peak VRAM by <strong>50% (2,008 MB to 1,004 MB)</strong> at Llama 3 vocab size with a <strong>1.08x</strong> T4 speedup.',
           ],
           honestNote: [
             '<strong>MatMul on Tesla T4 (sm_75):</strong> Capped near 1.2 TFLOPS because Triton lowers <code>tl.dot</code> to scalar <code>fma.rn.f32</code> below <code>sm_80</code>.',
-            '<strong>LayerNorm vs. RMSNorm backward:</strong> LayerNorm spilled T4 registers past <code>N=4096</code> (59.5 GB/s at <code>N=8192</code>). Dropping mean and <code>partial_db</code> in RMSNorm fixed the cliff, holding <strong>158.3 GB/s (1.56× PyTorch)</strong> at <code>N=8192</code>.',
+            '<strong>SRAM &amp; Register Tuning:</strong> Removing intermediate FP32 buffers in Cross-Entropy halved VRAM, and inspecting compiled PTX guided SRAM tuning across LayerNorm and RMSNorm.',
           ],
-          stack: ['OpenAI Triton', 'PyTorch Autograd', 'PTX Assembly', 'FP16 / FP32', 'GB/s Profiling'],
+          stack: ['OpenAI Triton', 'PyTorch Autograd', 'CUDA / PTX', 'Kernel Fusion', 'SRAM Optimization'],
           links: [
             { label: 'triton-gpu-programming- ↗', url: 'https://github.com/Angelmendiratta/triton-gpu-programming-' },
           ],
@@ -1239,88 +1254,109 @@
         {
           cat: 'original',
           label: 'Original',
-          title: 'triton-gpu-programming-',
-          desc: 'Six custom GPU kernels in OpenAI Triton (Vector Add, Fused Softmax, Autotuned FP16 MatMul, Seeded Philox Dropout, Fused LayerNorm Fwd + Bwd, and Fused RMSNorm Fwd + Bwd up to 2.39x faster than PyTorch on Tesla T4) with PyTorch parity checks, fp16 GB/s profiling, and sm_75 PTX assembly inspection.',
+          title: 'Triton GPU Kernel Suite (triton-gpu-programming-)',
+          desc: '7 fused GPU kernels in OpenAI Triton integrated with torch.autograd.Function: Vector Add, Softmax, Autotuned FP16 MatMul, Seeded Dropout, LayerNorm (1.44x fwd / 1.94x bwd), RMSNorm (2.39x bwd), and chunked Fused Cross-Entropy cutting peak VRAM by 50% (2,008 MB to 1,004 MB) on Tesla T4.',
           date: '2026 · Active',
           link: 'https://github.com/Angelmendiratta/triton-gpu-programming-',
         },
         {
           cat: 'original',
           label: 'Original',
-          title: 'aws-dynamic-chatbot',
-          desc: 'Serverless consultation chatbot on AWS (Amazon Lex V2, Lambda, API Gateway, DynamoDB, Bedrock) supporting dynamic form generation, appointment booking, and dual assistant routing.',
+          title: 'AWS Dynamic Multi-Turn Chatbots',
+          desc: 'Serverless consultation and WhatsApp chatbots on AWS (Amazon Lex V2, Lambda, DynamoDB, Bedrock, API Gateway, Amazon Connect) consolidated into a unified multi turn bot.',
           date: '2026',
           link: 'https://github.com/Angelmendiratta/aws-dynamic-chatbot',
         },
         {
           cat: 'original',
           label: 'Original',
-          title: 'nyayai',
-          desc: 'Responsible AI bias auditor for Indian government schemes. Inspects CSV datasets to surface caste, gender, and regional disparity.',
+          title: 'NyayAI Welfare Bias Auditing',
+          desc: 'Web app built with React, FastAPI, Firebase, and LLM APIs to check welfare datasets for demographic bias and generate multilingual explanations.',
           date: '2026',
           link: 'https://github.com/Angelmendiratta/nyayai',
         },
         {
-          cat: 'original',
-          label: 'Original',
-          title: 'Early Python & Web Scripts',
-          desc: 'Weather Dashboard with live API integration and Blog Scraper built with BeautifulSoup alongside foundational C programming exercises.',
-          date: '2025',
-          link: 'https://github.com/Angelmendiratta?tab=repositories',
-        },
-        {
           cat: 'oss',
           label: 'Open Source',
-          title: 'OWASP CheatSheetSeries',
-          desc: 'Contribution modernizing Python serverless secrets management documentation using AWS best practices.',
-          date: 'Contribution',
+          title: 'OWASP Nest Open Source Contribution',
+          desc: 'Merged a documentation PR fixing Windows, WSL, and Docker local setup steps for new contributors.',
+          date: '2026',
           link: 'https://github.com/Angelmendiratta',
         },
         {
           cat: 'oss',
-          label: 'Open Source',
-          title: 'OWASP Nettacker & OWASP Nest',
-          desc: 'Investigated cross platform Windows compatibility issues (uvloop and os.geteuid), triaged issues, and explored GSoC proposals for OWASP Nest.',
-          date: 'Contribution',
+          label: 'Testing',
+          title: 'Solarch Backend Platform Testing · Xvertere',
+          desc: 'Tested an open source TypeScript backend (10,000+ downloads) combining auth, SQLite storage, realtime APIs, and an admin UI across endpoints, code paths, and edge cases.',
+          date: '2026',
           link: 'https://github.com/Angelmendiratta',
+        },
+        {
+          cat: 'oss',
+          label: 'Research',
+          title: 'Wreath PCB/EDA User & Market Research · Xvertere',
+          desc: 'Built an India first TAM/SAM/SOM research dataset and user research notes; cross checked market estimates against primary sources and logged conflicting figures.',
+          date: '2026',
+          link: '',
         },
         {
           cat: 'exp',
           label: 'Experience',
-          title: 'AI Software Developer Intern · Cloud Ladder Consulting',
-          desc: 'Building and integrating serverless conversational AI workflows on AWS with Amazon Lex V2, Lambda, API Gateway, and Bedrock.',
-          date: 'Current',
+          title: 'AI Software Developer Intern · Cloud Ladder Consulting (USA, Remote)',
+          desc: 'Built 3 serverless chatbots with Lex V2, Lambda, DynamoDB, Bedrock, API Gateway, and Amazon Connect (WhatsApp), then unified them into a single multi turn bot.',
+          date: 'Jun 2026 to Dec 2026',
+          link: 'https://linkedin.com/in/m-angel',
+        },
+        {
+          cat: 'exp',
+          label: 'Experience',
+          title: 'Full Stack Developer Intern · Future Interns (Remote)',
+          desc: 'Built an e-commerce cart and checkout flow with React, Node.js, Express, and MongoDB, plus a responsive portfolio site using Vite and Tailwind CSS.',
+          date: 'Nov 2025 to Dec 2025',
+          link: 'https://linkedin.com/in/m-angel',
+        },
+        {
+          cat: 'exp',
+          label: 'Experience',
+          title: 'Business Data Analyst Intern · CyConnect (Remote)',
+          desc: 'Cleaned and queried business datasets with Python, SQL, and Excel, and built KPI dashboards in Power BI and Tableau.',
+          date: 'Sep 2025 to Nov 2025',
           link: 'https://linkedin.com/in/m-angel',
         },
         {
           cat: 'exp',
           label: 'Education',
-          title: 'B.Tech Computer Science · IPS Academy, Indore',
-          desc: 'Undergraduate studies in Computer Science & Engineering covering C programming, data structures, and systems fundamentals.',
-          date: '2025 to 2029',
+          title: 'B.Tech Computer Science Engineering · IPS Academy, Indore',
+          desc: 'GPA 9.2/10.0. Coursework: Data Structures, Computer Architecture, Data Communications, Probability & Statistics.',
+          date: 'Jul 2025 to Jul 2029',
           link: '',
         },
         {
           cat: 'skills',
-          label: 'GPU & ML',
-          title: 'OpenAI Triton, PyTorch Autograd, CUDA Fundamentals, PTX Inspection',
-          desc: 'Memory coalescing, SRAM tiling, mixed precision FP16/FP32 accumulation, register pressure analysis, and kernel benchmarking in GB/s and TFLOPS.',
-          date: 'Systems',
+          label: 'GPU & Cloud',
+          title: 'PyTorch, OpenAI Triton, CUDA, PTX, Kernel Fusion, SRAM Optimization, AWS',
+          desc: 'AWS Lex V2, Lambda, DynamoDB, Bedrock, API Gateway, Connect, IAM, RAG, Docker, Linux, and WSL.',
+          date: 'Systems & AI',
           link: '',
         },
         {
           cat: 'skills',
-          label: 'Cloud & Web',
-          title: 'AWS (Lex V2, Lambda, API Gateway, DynamoDB, Bedrock), Python, JavaScript, React, Node.js',
-          desc: 'REST API orchestration, LLM API integration, Git, GitHub Actions, SQL, and BeautifulSoup.',
+          label: 'Languages & Web',
+          title: 'Python, C++, TypeScript, JavaScript, SQL, HTML/CSS',
+          desc: 'React, FastAPI, Node.js, Express, Vite, Tailwind CSS, MongoDB, Firebase, SQLite, Git, REST APIs, Power BI, Tableau, Excel.',
           date: 'Full Stack',
+          link: '',
+        },
+        {
+          cat: 'skills',
+          label: 'Certs & Events',
+          title: 'Hackathons & Certifications',
+          desc: 'Bharatiya Antariksh Hackathon 2026 Participant; Linux Fundamentals (Red Hat, Sep 2026); C++ Programming Fundamentals (Microsoft, Sep 2026); Career Essentials in Generative AI (Microsoft & LinkedIn, Jul 2026).',
+          date: '2026',
           link: '',
         },
       ];
 
-      /* ========================================================================
-         2. LIVE INDORE IST CLOCK & MICRO-WIDGETS
-         ======================================================================== */
       const clockEl = document.getElementById('ist-clock');
       function updateClock() {
         try {
@@ -1338,9 +1374,8 @@
       updateClock();
       setInterval(updateClock, 15000);
 
-      // Shared 3D interactive state driven by chapter widgets
       const demoState = {
-        foundMode: 'weather',
+        foundMode: 'cyconnect',
         foundPulse: 0,
         pubMode: 'nyayai',
         awsStage: 0,
@@ -1349,11 +1384,10 @@
         dropoutP: 0.35,
       };
 
-      // Act 01 Intro tabs
       const introNotes = {
-        now: 'Writing fused GPU kernels in OpenAI Triton, checking compiled PTX assembly on Tesla T4 hardware, and building serverless AI workflows on AWS.',
+        now: 'Writing fused GPU kernels in OpenAI Triton, inspecting compiled PTX assembly on Tesla T4 hardware, and building serverless AI workflows on AWS.',
         how: 'I pick one layer below what I currently use, rebuild a small working version from scratch, and test it against the real reference until the numbers match.',
-        fact: 'My favorite debugging moment so far was proving a 1.2 TFLOPS MatMul ceiling came from Tesla T4 sm_75 PTX lowering instead of my Python code.',
+        fact: 'My favorite optimization so far was cutting peak Cross-Entropy VRAM in half (2,008 MB down to 1,004 MB) on a Tesla T4 by removing intermediate FP32 buffers.',
       };
       document.getElementById('intro-tabs').addEventListener('click', (e) => {
         const btn = e.target.closest('[data-intro]');
@@ -1363,10 +1397,9 @@
         document.getElementById('intro-note').textContent = introNotes[btn.dataset.intro];
       });
 
-      // Act 02 Foundations tabs
       const foundNotes = {
-        weather: 'Pulled real time forecast JSON from external APIs, handled failed responses gracefully, and mapped raw payloads into a clean interface.',
-        scraper: 'Parsed multi page blog markup with BeautifulSoup, turning noisy HTML trees into structured records without breaking on missing tags.',
+        cyconnect: 'Cleaned and queried business datasets with Python, SQL, and Excel, turning raw tables into KPI dashboards in Power BI and Tableau.',
+        future: 'Built an e-commerce cart and checkout flow with React, Node.js, Express, and MongoDB, plus a responsive portfolio site using Vite and Tailwind CSS.',
       };
       document.getElementById('foundations-tabs').addEventListener('click', (e) => {
         const btn = e.target.closest('[data-found]');
@@ -1378,10 +1411,10 @@
         document.getElementById('foundations-note').textContent = foundNotes[btn.dataset.found];
       });
 
-      // Act 03 Public Code tabs
       const pubNotes = {
-        nyayai: 'Scans CSV scheme datasets to flag caste, gender, and regional disparity before policies reach production.',
-        owasp: 'Modernized AWS serverless secrets docs in OWASP CheatSheetSeries and traced Windows uvloop and os.geteuid issues in OWASP Nettacker.',
+        nyayai: 'React, FastAPI, and Firebase web app that inspects welfare CSV datasets for demographic bias and generates multilingual explanations.',
+        owasp: 'Merged a documentation PR in OWASP Nest fixing Windows, WSL, and Docker local setup steps for new contributors.',
+        solarch: 'Tested Solarch (TypeScript/SQLite backend, 10,000+ downloads) across endpoints and edge cases, and built an India first TAM/SAM/SOM dataset for Wreath.',
       };
       document.getElementById('public-tabs').addEventListener('click', (e) => {
         const btn = e.target.closest('[data-pub]');
@@ -1392,13 +1425,12 @@
         document.getElementById('public-note').textContent = pubNotes[btn.dataset.pub];
       });
 
-      // Act 04 AWS pipeline tabs
       const awsNotes = [
-        'API Gateway validates incoming requests, enforces throttling, and hands clean payloads to Amazon Lex V2.',
-        'Amazon Lex V2 classifies user intent, fills dynamic form slots, and routes between dual consultation assistants.',
-        'AWS Lambda executes fulfillment logic in Python, coordinating bookings and stateful responses with low overhead.',
-        'DynamoDB persists session history and partial form inputs so users never lose context mid conversation.',
-        'AWS Bedrock handles open ended synthesis when a question goes beyond structured slot filling.',
+        'API Gateway and Amazon Connect route incoming web and WhatsApp sessions cleanly into Amazon Lex V2.',
+        'Amazon Lex V2 classifies user intent across 3 consolidated assistants and invokes Lambda code hooks for multi turn state.',
+        'AWS Lambda executes fulfillment logic in Python, handling slot validation, routing, and fallback error cases.',
+        'DynamoDB persists session state across turns so unified multi turn conversations never lose context.',
+        'AWS Bedrock generates grounded responses when a user query goes beyond structured slot filling.',
       ];
       document.getElementById('aws-tabs').addEventListener('click', (e) => {
         const btn = e.target.closest('[data-aws]');
@@ -1410,13 +1442,13 @@
         document.getElementById('aws-note').textContent = awsNotes[demoState.awsStage];
       });
 
-      // Act 05 Triton kernel tabs + Dropout slider
       const tritonNotes = {
         t4: 'PTX inspection proved tl.dot lowers to scalar fma.rn.f32 on Tesla T4 sm_75, explaining the 1.2 TFLOPS ceiling despite autotuning.',
         a100: 'On sm_80+ Ampere and Ada GPUs, the exact same kernel lowers tl.dot to mma.sync Tensor Core instructions for tiled matrix throughput.',
         dropout: 'Stateless Philox RNG regenerates the keep mask from one int32 seed, saving gigabytes of HBM compared to storing boolean mask tensors.',
-        layernorm: 'Two stage autograd backward with spin locked partial dw and db. Keeping all fp32 intermediates live spills Tesla T4 registers past N=4096, dropping to 59.5 GB/s at N=8192.',
-        rmsnorm: 'Drops mean subtraction, bias, and partial db to cut fp32 register pressure. Peaked at 231.9 GB/s (1.43x) fwd and 242.1 GB/s (2.39x) bwd on T4, holding 158.3 GB/s (1.56x) at N=8192.',
+        layernorm: 'Reached 1.44x faster forward (228.7 GB/s) and 1.94x faster backward (217.5 GB/s) throughput on Tesla T4 after inspecting compiled PTX and tuning SRAM usage.',
+        rmsnorm: 'Drops mean subtraction and bias to cut fp32 register pressure, peaking at 231.9 GB/s (1.43x) fwd and 242.1 GB/s (2.39x) bwd on Tesla T4.',
+        crossentropy: 'Chunked Fused Cross-Entropy with ignore_index support cut peak VRAM by 50% (2,008 MB to 1,004 MB) at Llama 3 vocab size with a 1.08x T4 speedup.',
       };
       const dropoutRow = document.getElementById('dropout-row');
       const dropoutSlider = document.getElementById('dropout-slider');
@@ -1437,9 +1469,6 @@
         dropoutVal.textContent = demoState.dropoutP.toFixed(2);
       });
 
-      /* ========================================================================
-         3. DETAIL DRAWER, COMPLETE INDEX & EMAIL COPY TOAST
-         ======================================================================== */
       const detailModal = document.getElementById('detail-modal');
       const indexModal = document.getElementById('index-modal');
       const toastEl = document.getElementById('toast');
@@ -1449,8 +1478,45 @@
         toastEl.textContent = msg;
         toastEl.classList.add('is-visible');
         clearTimeout(toastTimer);
-        toastTimer = setTimeout(() => toastEl.classList.remove('is-visible'), 2300);
+        toastTimer = setTimeout(() => toastEl.classList.remove('is-visible'), 2500);
       }
+
+      async function downloadResume() {
+        const candidates = [
+          './Angel_Resume.pdf',
+          'https://raw.githubusercontent.com/Angelmendiratta/portfolio/main/Angel_Resume.pdf',
+          'https://raw.githubusercontent.com/Angelmendiratta/portfolio/master/Angel_Resume.pdf',
+        ];
+        showToast('Preparing resume download...');
+        for (const url of candidates) {
+          try {
+            const res = await fetch(url);
+            if (!res.ok) continue;
+            const ct = (res.headers.get('content-type') || '').toLowerCase();
+            if (ct.includes('text/html')) continue;
+            const blob = await res.blob();
+            if (blob.size < 1024) continue;
+            const blobUrl = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = blobUrl;
+            a.download = 'Angel_Mendiratta_Resume.pdf';
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            setTimeout(() => URL.revokeObjectURL(blobUrl), 2000);
+            showToast('Resume downloaded!');
+            return;
+          } catch (err) {}
+        }
+        showToast('Upload Angel_Resume.pdf to your portfolio repo root first.');
+      }
+
+      document.addEventListener('click', (e) => {
+        const trigger = e.target.closest('[data-resume-download]');
+        if (!trigger) return;
+        e.preventDefault();
+        downloadResume();
+      });
 
       function openDetail(chapterId) {
         const d = DETAILS[chapterId];
@@ -1469,7 +1535,12 @@
           Array.isArray(val)
             ? `<ul class="detail-list">${val.map((item) => `<li>${item}</li>`).join('')}</ul>`
             : `<p>${val}</p>`;
+
         document.getElementById('detail-content').innerHTML = `
+          <div class="detail-block">
+            <h4>Overview</h4>
+            <p>${d.summary}</p>
+          </div>
           <div class="detail-block">
             <h4>What I Built</h4>
             ${renderField(d.built)}
@@ -1477,10 +1548,6 @@
           <div class="detail-block">
             <h4>Honest Scope &amp; Notes</h4>
             ${renderField(d.honestNote)}
-          </div>
-          <div class="detail-block">
-            <h4>Honest Scope &amp; Notes</h4>
-            <p>${d.honestNote}</p>
           </div>
           <div class="detail-block">
             <h4>Technologies</h4>
@@ -1566,9 +1633,6 @@
         showToast('Copied! Say hi anytime.');
       });
 
-      /* ========================================================================
-         4. SMOOTH SCROLL ENGINE & NAVIGATION
-         ======================================================================== */
       const scenes = Array.from(document.querySelectorAll('.chapter-scene'));
       const railDots = Array.from(document.querySelectorAll('.rail-dot'));
       const topbar = document.getElementById('topbar');
@@ -1601,7 +1665,6 @@
       window.addEventListener('scroll', syncScrollTarget, { passive: true });
       syncScrollTarget();
 
-      // Keyboard shortcuts (Escape, I, C, ArrowUp/ArrowDown)
       let materialPinned = false;
       const materialBtn = document.getElementById('material-toggle');
       function toggleMaterial() {
@@ -1632,7 +1695,6 @@
       });
 
       function updateSceneVisibility(p) {
-        // Show top bar and right rail smoothly after leaving Act 00
         const chromeOn = p > 0.35;
         topbar.classList.toggle('is-visible', chromeOn);
         rail.classList.toggle('is-visible', chromeOn);
@@ -1644,14 +1706,13 @@
           railDots.forEach((d, idx) => d.classList.toggle('is-active', idx === nearest));
         }
 
-        // Strict non-overlapping crossfade: each scene is fully gone at |dist| >= 0.48
         scenes.forEach((scene, idx) => {
           const dist = p - idx;
           const absD = Math.abs(dist);
           let op = 0;
           if (absD < 0.48) {
             op = 1 - absD / 0.48;
-            op = op * op * (3 - 2 * op); // smoothstep
+            op = op * op * (3 - 2 * op);
           }
           const yShift = -dist * 28;
           scene.style.opacity = op.toFixed(4);
@@ -1660,7 +1721,6 @@
           scene.style.visibility = op > 0.01 ? 'visible' : 'hidden';
         });
 
-        // 3D sculpture is completely hidden on Acts 00 and 01, fades in cleanly entering Act 02
         const vis3d = Math.max(0, Math.min(1, (p - 1.35) / 0.55));
         const closingDim = p > 5.2 ? 1 - ((p - 5.2) / 0.8) * 0.78 : 1;
         const final3dOp = vis3d * closingDim;
@@ -1671,9 +1731,6 @@
         }
       }
 
-      /* ========================================================================
-         5. UNIFIED 128-BLADE KINETIC 3D SCULPTURE (THREE.JS r128)
-         ======================================================================== */
       let renderer = null;
       let scene3d = null;
       let camera = null;
@@ -1686,9 +1743,8 @@
       const raycaster = typeof THREE !== 'undefined' ? new THREE.Raycaster() : null;
       const pointerNDC = typeof THREE !== 'undefined' ? new THREE.Vector2(-9, -9) : null;
       let isHovering3D = false;
-      let colorReveal = 0; // 0 = monochrome, 1 = rich saturated industrial color
+      let colorReveal = 0;
 
-      // Deterministic pseudo-random helper for Seeded Dropout (Philox-inspired)
       function hashFloat(seed, idx) {
         let h = (seed * 374761393 + idx * 668265263) ^ 0x5bf03635;
         h = Math.imul(h ^ (h >>> 13), 1274126177);
@@ -1722,7 +1778,6 @@
           );
           camera.position.set(0, 0.25, 9.2);
 
-          // Studio architectural lighting
           const ambient = new THREE.AmbientLight(0xffffff, 0.55);
           scene3d.add(ambient);
 
@@ -1741,13 +1796,11 @@
           sculptureGroup = new THREE.Group();
           scene3d.add(sculptureGroup);
 
-          // Generous invisible hit sphere for smooth, flicker-free hover detection over the 3D object only
           const hitGeo = new THREE.SphereGeometry(2.75, 16, 16);
           const hitMat = new THREE.MeshBasicMaterial({ visible: false });
           hitProxy = new THREE.Mesh(hitGeo, hitMat);
           sculptureGroup.add(hitProxy);
 
-          // Sleek beveled blade geometry
           const bladeGeo = new THREE.BoxGeometry(0.18, 0.62, 0.08);
 
           for (let i = 0; i < BLADE_COUNT; i++) {
@@ -1787,18 +1840,16 @@
         }
       }
 
-      // Compute target transform for blade i at integer chapter (2, 3, 4, 5, 6)
       function getBladePose(chapter, i, t, out) {
         const u = i / (BLADE_COUNT - 1);
         const angle = u * Math.PI * 2;
 
         if (chapter <= 2) {
-          // ACT 02 · Topographic Wave Ribbon (Early Python & Data)
           const col = i % 16;
           const row = Math.floor(i / 16);
           const nx = (col - 7.5) * 0.26;
           const nz = (row - 3.5) * 0.28;
-          const waveFreq = demoState.foundMode === 'scraper' ? 1.15 : 0.75;
+          const waveFreq = demoState.foundMode === 'future' ? 1.15 : 0.75;
           const amp = 0.42 + demoState.foundPulse * 0.35;
           const y = Math.sin(nx * waveFreq + t * 1.4) * Math.cos(nz * 0.9 - t * 0.9) * amp;
           out.x = nx;
@@ -1811,11 +1862,10 @@
           out.sy = 0.85 + Math.abs(y) * 0.6;
           out.sz = 1.0;
         } else if (chapter === 3) {
-          // ACT 03 · Dual-Helix Equilibrium Sculpture (NyayAI & OWASP)
           const strand = i % 2;
           const k = Math.floor(i / 2) / 63;
           const theta = k * Math.PI * 3.2 + strand * Math.PI + t * 0.35;
-          const radius = demoState.pubMode === 'owasp' ? 1.55 : 1.25;
+          const radius = demoState.pubMode === 'owasp' ? 1.55 : demoState.pubMode === 'solarch' ? 1.4 : 1.25;
           out.x = Math.cos(theta) * radius;
           out.y = (k - 0.5) * 3.8;
           out.z = Math.sin(theta) * radius;
@@ -1826,7 +1876,6 @@
           out.sy = 0.95;
           out.sz = 1.15;
         } else if (chapter === 4) {
-          // ACT 04 · 5-Tier Orbital Data Spire (AWS Serverless Architecture)
           const tier = i % 5;
           const slot = Math.floor(i / 5);
           const perTier = Math.ceil(BLADE_COUNT / 5);
@@ -1843,7 +1892,6 @@
           out.sy = isFocusTier ? 1.2 : 0.82;
           out.sz = 1.1;
         } else if (chapter === 5) {
-          // ACT 05 · 8x16 Silicon Compute Die (Triton GPU Kernels)
           const col = i % 16;
           const row = Math.floor(i / 16);
           const x = (col - 7.5) * 0.25;
@@ -1852,33 +1900,34 @@
           let sy = 0.72;
 
           if (demoState.tritonMode === 't4') {
-         // Sequential scalar fma wave
-         const activeIdx = Math.floor((t * 28) % BLADE_COUNT);
-         const dist = Math.abs(i - activeIdx);
-         z = dist < 4 ? (1 - dist / 4) * 0.55 : 0;
-       } else if (demoState.tritonMode === 'a100') {
-         // 4x4 Tensor Core MMA tile burst
-         const tileId = Math.floor(row / 2) * 4 + Math.floor(col / 4);
-         const activeTile = Math.floor((t * 3.2) % 16);
-         z = tileId === activeTile ? 0.65 : Math.sin(t * 2 + tileId) * 0.08;
-         sy = tileId === activeTile ? 1.05 : 0.72;
-       } else if (demoState.tritonMode === 'layernorm') {
-         // Row-wise norm that visibly stalls/jitters on wide outer columns (T4 register spill past N=4096)
-         const wave = Math.sin(t * 2.6 - row * 0.55);
-         const isSpillCol = col >= 12;
-         z = isSpillCol ? Math.sin(t * 10.0 + i) * 0.14 - 0.18 : wave * 0.34;
-         sy = isSpillCol ? 0.42 : 0.72 + Math.max(0, wave) * 0.25;
-       } else if (demoState.tritonMode === 'rmsnorm') {
-         // Clean, fast full-row sweep across all 16 columns with zero register spill
-         const sweep = Math.sin(t * 4.8 - row * 0.65 - col * 0.08);
-         z = sweep * 0.42;
-         sy = 0.78 + Math.max(0, sweep) * 0.28;
-       } else {
-         // Seeded Philox Dropout
-         const dropped = bladeSeeds[i] < demoState.dropoutP;
-         z = dropped ? -0.65 : 0.25;
-         sy = dropped ? 0.22 : 0.88;
-       }
+            const activeIdx = Math.floor((t * 28) % BLADE_COUNT);
+            const dist = Math.abs(i - activeIdx);
+            z = dist < 4 ? (1 - dist / 4) * 0.55 : 0;
+          } else if (demoState.tritonMode === 'a100') {
+            const tileId = Math.floor(row / 2) * 4 + Math.floor(col / 4);
+            const activeTile = Math.floor((t * 3.2) % 16);
+            z = tileId === activeTile ? 0.65 : Math.sin(t * 2 + tileId) * 0.08;
+            sy = tileId === activeTile ? 1.05 : 0.72;
+          } else if (demoState.tritonMode === 'layernorm') {
+            const wave = Math.sin(t * 2.6 - row * 0.55);
+            const isSpillCol = col >= 12;
+            z = isSpillCol ? Math.sin(t * 10.0 + i) * 0.14 - 0.18 : wave * 0.34;
+            sy = isSpillCol ? 0.42 : 0.72 + Math.max(0, wave) * 0.25;
+          } else if (demoState.tritonMode === 'rmsnorm') {
+            const sweep = Math.sin(t * 4.8 - row * 0.65 - col * 0.08);
+            z = sweep * 0.42;
+            sy = 0.78 + Math.max(0, sweep) * 0.28;
+          } else if (demoState.tritonMode === 'crossentropy') {
+            const activeChunk = Math.floor((t * 2.4) % 4);
+            const chunk = Math.floor(col / 4);
+            const isActiveChunk = chunk === activeChunk;
+            z = isActiveChunk ? 0.52 : -0.22;
+            sy = isActiveChunk ? 0.96 : 0.46;
+          } else {
+            const dropped = bladeSeeds[i] < demoState.dropoutP;
+            z = dropped ? -0.65 : 0.25;
+            sy = dropped ? 0.22 : 0.88;
+          }
 
           out.x = x;
           out.y = y;
@@ -1890,7 +1939,6 @@
           out.sy = sy;
           out.sz = 1.4;
         } else {
-          // ACT 06 · Calm Open Aperture Halo (Closing)
           const r = 3.25;
           const a = angle + t * 0.1;
           out.x = Math.cos(a) * r;
@@ -1905,13 +1953,12 @@
         }
       }
 
-      // Rich saturated architectural hover palettes per chapter
       const PALETTES = {
-        2: [new THREE.Color(0x2563eb), new THREE.Color(0x0ea5e9)], // Sapphire & Azure
-        3: [new THREE.Color(0x10b981), new THREE.Color(0xf59e0b)], // Emerald & Amber
-        4: [new THREE.Color(0x3b82f6), new THREE.Color(0xf97316)], // Electric Blue & Coral
-        5: [new THREE.Color(0xef4444), new THREE.Color(0x3b82f6)], // Signal Crimson & Cobalt
-        6: [new THREE.Color(0x6366f1), new THREE.Color(0xf43f5e)], // Indigo & Rose
+        2: [new THREE.Color(0x2563eb), new THREE.Color(0x0ea5e9)],
+        3: [new THREE.Color(0x10b981), new THREE.Color(0xf59e0b)],
+        4: [new THREE.Color(0x3b82f6), new THREE.Color(0xf97316)],
+        5: [new THREE.Color(0xef4444), new THREE.Color(0x3b82f6)],
+        6: [new THREE.Color(0x6366f1), new THREE.Color(0xf43f5e)],
       };
       const MONO_DARK = new THREE.Color(0x475569);
       const MONO_LIGHT = new THREE.Color(0xe2e8f0);
@@ -1923,9 +1970,6 @@
 
       const webglReady = initWebGL();
 
-      /* ========================================================================
-         6. MAIN ANIMATION LOOP (FRAME-RATE INDEPENDENT DAMPING)
-         ======================================================================== */
       let lastTime = performance.now();
 
       function animate(now) {
@@ -1934,18 +1978,15 @@
         lastTime = now;
         const t = now * 0.001;
 
-        // Weighted smooth scroll damping
         const ease = 1 - Math.exp(-dt * 4.5);
         currentScrollChapter += (targetScrollChapter - currentScrollChapter) * ease;
         updateSceneVisibility(currentScrollChapter);
 
-        // Decay interactive pulses
         demoState.foundPulse = Math.max(0, demoState.foundPulse - dt * 1.4);
         demoState.awsPulse = Math.max(0, demoState.awsPulse - dt * 1.6);
 
         if (!webglReady || !renderer) return;
 
-        // Position sculpture on right half (desktop) or upper center (mobile), centered on closing act
         const isMobile = window.innerWidth < 900;
         const closingFactor = Math.max(0, Math.min(1, currentScrollChapter - 5));
         const targetGroupX = isMobile ? 0 : 2.15 * (1 - closingFactor);
@@ -1953,11 +1994,9 @@
         sculptureGroup.position.x += (targetGroupX - sculptureGroup.position.x) * ease;
         sculptureGroup.position.y += (targetGroupY - sculptureGroup.position.y) * ease;
 
-        // Calm idle orientation
         sculptureGroup.rotation.y = Math.sin(t * 0.22) * 0.28 + currentScrollChapter * 0.14;
         sculptureGroup.rotation.x = Math.cos(t * 0.18) * 0.1;
 
-        // Raycast strictly against the 3D sculpture hit proxy
         if (currentScrollChapter > 1.5) {
           raycaster.setFromCamera(pointerNDC, camera);
           const hits = raycaster.intersectObject(hitProxy, false);
@@ -1969,7 +2008,6 @@
         const targetColorReveal = isHovering3D || materialPinned ? 1 : 0;
         colorReveal += (targetColorReveal - colorReveal) * (1 - Math.exp(-dt * 6.5));
 
-        // Interpolate all 128 blades smoothly between floor(ch) and ceil(ch)
         const clampedCh = Math.max(2, Math.min(6, currentScrollChapter));
         const chA = Math.floor(clampedCh);
         const chB = Math.min(6, chA + 1);
@@ -2000,7 +2038,6 @@
             poseA.sz + (poseB.sz - poseA.sz) * sFrac
           );
 
-          // Monochrome at rest, rich saturated industrial gradient on 3D hover
           const gradT = (i % 16) / 15;
           tmpMono.copy(MONO_DARK).lerp(MONO_LIGHT, 0.28 + gradT * 0.65);
           tmpColorA.copy(palA[0]).lerp(palA[1], gradT);
